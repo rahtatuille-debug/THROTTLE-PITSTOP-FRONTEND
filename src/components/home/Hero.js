@@ -3,9 +3,9 @@ import RevGauge from "@/components/home/RevGauge";
 import { ArrowRight } from "@/components/Icons";
 
 const HERO_LINES = [
-  { text: "Gear up.", className: "text-white" },
-  { text: "Ride out.", className: "text-outline text-white" },
-  { text: "Come back.", className: "text-throttle-orange" },
+  { text: "GEAR THAT", className: "text-white" },
+  { text: "EARNS ITS", className: "text-outline text-white" },
+  { text: "KEEP", className: "text-throttle-orange" },
 ];
 
 const HERO_STATS = [
@@ -24,7 +24,7 @@ const STREAKS = [
 
 export default function Hero() {
   return (
-    <section className="relative isolate overflow-hidden bg-throttle-ink text-white grain min-h-[100svh] flex items-center">
+    <section data-loading-hero className="relative isolate overflow-hidden bg-throttle-ink text-white grain min-h-[100svh] flex items-center">
       <div className="absolute inset-0 grid-lines" aria-hidden="true" />
       <div className="absolute -right-40 top-1/4 h-[36rem] w-[36rem] rounded-full bg-throttle-orange/20 blur-[160px]" aria-hidden="true" />
       <div className="absolute -left-40 -bottom-40 h-96 w-96 rounded-full bg-white/5 blur-[120px]" aria-hidden="true" />

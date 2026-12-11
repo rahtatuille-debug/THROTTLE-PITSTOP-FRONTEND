@@ -14,10 +14,10 @@ export default function ProductCard({ product }) {
             alt={product.name}
             fill
             sizes="(min-width: 1024px) 25vw, 50vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+            className="object-contain object-center p-3"
           />
         ) : (
-          <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-110">
+          <div className="absolute inset-0">
             <ProductPlaceholder label={product.category?.name} />
           </div>
         )}
@@ -32,7 +32,7 @@ export default function ProductCard({ product }) {
           <ArrowUpRight className="w-5 h-5" />
         </span>
 
-        {!product.in_stock ? (
+        {!product.catalogue_only && !product.in_stock ? (
           <span className="absolute top-4 left-4 bg-white text-throttle-ink text-[10px] font-body font-bold uppercase tracking-[0.18em] px-3 py-1.5">
             Sold out
           </span>
@@ -48,7 +48,7 @@ export default function ProductCard({ product }) {
           {product.name}
         </h3>
         <p className="font-display text-2xl tracking-wide text-throttle-ink whitespace-nowrap leading-none pt-0.5">
-          {formatKES(product.price)}
+          {product.catalogue_only ? "Enquire" : formatKES(product.price)}
         </p>
       </div>
     </Link>

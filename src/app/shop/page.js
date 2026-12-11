@@ -2,7 +2,7 @@ import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
-import { getProducts, getCategories } from "@/lib/api";
+import { getProducts, getCategories } from "@/lib/catalogue";
 
 export const metadata = {
   title: "Shop | Throttle Pitstop",
@@ -39,8 +39,8 @@ export default async function ShopPage({ searchParams }) {
       <section className="max-w-7xl mx-auto px-6 py-16 md:py-20">
         {loadError ? (
           <div className="border border-dashed border-throttle-ink/20 p-14 text-center font-body text-throttle-grey">
-            Couldn&apos;t reach the store right now. Make sure the backend API is
-            running and <code className="bg-throttle-cream px-1.5 py-0.5">NEXT_PUBLIC_API_BASE_URL</code> is set correctly.
+            <p>We couldn&apos;t load the catalogue right now. Please try again shortly.</p>
+            <Link href="/contact" className="inline-block mt-4 font-semibold text-throttle-ink underline underline-offset-4">Contact the shop</Link>
           </div>
         ) : (
           <>

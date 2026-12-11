@@ -80,7 +80,7 @@ export default function CartDrawer({ open, onClose }) {
                 <li key={item.productId} className="flex gap-5 py-5 first:pt-0">
                   <div className="relative h-24 w-24 shrink-0 overflow-hidden bg-throttle-cream">
                     {item.primaryImage ? (
-                      <Image src={item.primaryImage} alt={item.name} fill sizes="96px" className="object-cover" />
+                      <Image src={item.primaryImage} alt={item.name} fill sizes="96px" className="object-contain object-center" />
                     ) : (
                       <ProductPlaceholder label={item.name.split(" ")[0]} size="sm" />
                     )}

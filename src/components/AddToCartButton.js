@@ -22,6 +22,8 @@ export default function AddToCartButton({ product }) {
     window.setTimeout(() => setAdded(false), 2000);
   }
 
+  if (product.catalogue_only) return null;
+
   if (!product.in_stock) {
     return (
       <div className="mt-10">
