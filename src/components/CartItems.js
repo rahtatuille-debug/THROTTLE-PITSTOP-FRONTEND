@@ -27,7 +27,7 @@ export default function CartItems({ onNavigate }) {
                   <span className="w-6 text-center text-small tabular-nums">{item.quantity}</span>
                   <button type="button" className="icon-button disabled:text-grey-secondary" disabled={item.quantity >= (item.maxStock ?? 999)} aria-label={`Increase quantity of ${item.name}`} onClick={() => updateQuantity(key, item.quantity + 1)}>+</button>
                 </div>
-                <button type="button" className="min-h-11 text-small text-brand-orange underline underline-offset-4" onClick={() => removeItem(key)} aria-label={`Remove ${item.name}`}>Remove</button>
+                <button type="button" className="min-h-11 text-small bg-brand-black text-brand-orange underline underline-offset-4" onClick={() => removeItem(key)} aria-label={`Remove ${item.name}`}>Remove</button>
               </div>
             </div>
           </li>
