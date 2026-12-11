@@ -1,41 +1,26 @@
 import PageHero from "@/components/PageHero";
-import Reveal from "@/components/Reveal";
-import VisitBand from "@/components/VisitBand";
-import { SHOP_PHONES, phoneHref } from "@/lib/shop";
-import { PhoneIcon, WrenchIcon } from "@/components/Icons";
+import { whatsappHref } from "@/lib/shop";
 
-export const metadata = { title: "Services & Repairs | Throttle Pitstop" };
+export const metadata = { title: "Services" };
 
 export default function ServicesPage() {
   return (
     <>
-      <PageHero eyebrow="Services & repairs" title="The" accent="workshop." watermark="SERVICE">
-        Servicing and repairs next to the shop floor at Anwar Center, Karen.
-      </PageHero>
-
-      <section className="max-w-5xl mx-auto px-6 py-24 md:py-32">
-        {/* Placeholder - the full services list and pricing land in Phase 7 of the build plan. */}
-        <Reveal className="relative overflow-hidden border border-throttle-line p-10 md:p-16">
-          <div className="absolute right-0 top-0 h-full w-2 stripes" aria-hidden="true" />
-          <WrenchIcon className="w-10 h-10 text-throttle-orange" />
-          <h2 className="display-md mt-6 text-throttle-ink">
-            Full service menu <span className="text-throttle-orange">coming soon.</span>
-          </h2>
-          <p className="font-body text-lg text-throttle-grey mt-6 max-w-2xl leading-relaxed">
-            We&apos;re putting together the full list of services and prices.
-            In the meantime, call the workshop and tell us what your bike needs.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            {SHOP_PHONES.map((phone, i) => (
-              <a key={phone} href={phoneHref(phone)} className={i === 0 ? "btn-primary" : "btn-ghost-dark"}>
-                <PhoneIcon className="w-4 h-4" /> {phone}
-              </a>
-            ))}
+      <PageHero title="Workshop services" />
+      <section className="site-container section-space">
+        <div className="grid gap-9 md:grid-cols-2">
+          <div>
+            <h2 className="text-h3">Motorcycle servicing and repairs</h2>
+            <p className="mt-4 max-w-prose text-throttle-grey">TODO: Add confirmed workshop services, prices, and booking details.</p>
+            <a href={whatsappHref("Hi Throttle Pitstop, I'd like to ask about workshop services.")} className="text-link mt-3">Ask the workshop</a>
           </div>
-        </Reveal>
+          <div>
+            <h2 className="text-h3">Pitstop Helmet Spa</h2>
+            <p className="mt-4 text-throttle-grey">Book a helmet steam clean.</p>
+            <a href={whatsappHref("Hi Throttle Pitstop, I'd like to book a helmet steam clean.")} className="text-link mt-3">Book on WhatsApp</a>
+          </div>
+        </div>
       </section>
-
-      <VisitBand />
     </>
   );
 }
