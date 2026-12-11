@@ -14,7 +14,7 @@ const archivo = Archivo({
   variable: "--font-archivo",
 });
 
-export const viewport = { themeColor: "#1E1E1E" };
+export const viewport = { themeColor: "#0A0A0A" };
 
 export const metadata = {
   title: { default: "Throttle Pitstop | Motorcycle Gear & Workshop", template: "%s | Throttle Pitstop" },
@@ -26,7 +26,7 @@ export default function RootLayout({ children }) {
     <html lang="en-KE" className={archivo.variable} suppressHydrationWarning>
       <head><LoadingLightsBootstrap /></head>
       <body>
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-white focus:p-3">
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-brand-orange focus:text-brand-black focus:p-3">
           Skip to content
         </a>
         <LoadingLights />

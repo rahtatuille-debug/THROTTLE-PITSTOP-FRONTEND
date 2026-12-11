@@ -4,37 +4,45 @@
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { @apply bg-white font-archivo text-body text-throttle-ink; }
-  :focus-visible { outline: 2px solid theme(colors.throttle.ink); outline-offset: 3px; }
-  .on-dark :focus-visible { outline-color: white; }
+  body { @apply bg-brand-black font-archivo text-body text-white; }
+  :focus-visible { outline: 2px solid theme(colors.brand-orange); outline-offset: 3px; }
+  input { accent-color: theme(colors.brand-orange); }
+  dialog { color: theme(colors.white); }
   main:focus { outline: none; }
   h1, h2, h3, .heading {
     font-weight: 800;
     font-variation-settings: "wdth" 125;
     text-transform: uppercase;
   }
-  ::selection { background: theme(colors.throttle.orange); color: theme(colors.throttle.ink); }
+  ::selection { background: theme(colors.brand-orange); color: theme(colors.brand-black); }
 }
 
 @layer components {
   .site-container { @apply mx-auto w-full max-w-site px-5 sm:px-8 lg:px-14; }
   .section-space { @apply py-14 sm:py-20 lg:py-24; }
   .eyebrow { @apply text-label font-semibold uppercase; }
-  .price { @apply tabular-nums font-semibold; }
+  .price { @apply bg-brand-black text-brand-orange tabular-nums font-semibold; }
   .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 px-5 py-2.5 text-small font-semibold transition-colors; }
-  .btn-primary { @apply btn bg-throttle-orange text-throttle-ink hover:bg-throttle-ink hover:text-white; }
-  .on-dark .btn-primary:hover { @apply bg-white text-throttle-ink; }
-  .btn-ghost-dark { @apply btn border border-throttle-ink text-throttle-ink hover:bg-throttle-ink hover:text-white; }
+  .btn-primary { @apply btn bg-brand-orange text-brand-black hover:bg-brand-black hover:text-brand-orange; outline: 1px solid theme(colors.brand-black); outline-offset: -1px; }
+  .btn-primary:hover { outline-color: theme(colors.brand-orange); }
+  .btn-primary:focus-visible { outline: 2px solid theme(colors.brand-orange); outline-offset: 3px; }
+  .btn-ghost-dark { @apply btn border border-brand-orange bg-brand-black text-brand-orange hover:bg-brand-orange hover:text-brand-black; }
   .btn:disabled { @apply cursor-not-allowed opacity-50; }
-  .text-link { @apply inline-flex min-h-11 items-center gap-2 font-semibold underline decoration-throttle-orange decoration-2 underline-offset-[5px]; }
+  .text-link { @apply inline-flex min-h-11 items-center gap-2 font-semibold bg-brand-black text-brand-orange underline decoration-brand-orange decoration-2 underline-offset-[5px]; }
   .field-label { @apply mb-2 block text-small font-semibold; }
-  .field { @apply min-h-11 w-full border border-throttle-grey bg-white px-3 py-2 text-body text-throttle-ink; }
+  .field { @apply min-h-11 w-full border border-grey-secondary bg-grey-800 px-3 py-2 text-body text-white focus:border-brand-orange; }
+  .field::placeholder { @apply text-grey-secondary opacity-100; }
+  .field:focus { outline: 2px solid theme(colors.brand-orange); outline-offset: 3px; }
+  .on-orange { @apply bg-brand-orange text-brand-black; }
+  .on-orange .text-link { @apply bg-transparent text-brand-black decoration-brand-black; }
+  .on-orange :focus-visible { outline: 2px solid theme(colors.brand-black); outline-offset: 3px; }
+  .on-orange .btn-ghost-dark { @apply border-brand-black bg-transparent text-brand-black hover:bg-brand-black hover:text-brand-orange; }
   .icon-button { @apply inline-flex h-11 min-w-11 items-center justify-center; }
   .sticky-tools { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
 }
 
 dialog { max-height: 100dvh; }
-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+dialog::backdrop { background: theme(colors.brand-black / 45%); }
 body:has(dialog[open]) { overflow: hidden; }
 .reveal.is-visible { animation: appear 420ms ease-out both; }
 .route-content { animation: route-in 220ms ease-out both; }
