@@ -2,7 +2,6 @@
 
 | Location | What to supply |
 | --- | --- |
-| `public/images/hero/hero-1.jpg` and `hero-1-mobile.jpg` | Landscape and portrait shop or rider gear photos. |
 | `public/images/hero/hero-2.jpg` and `hero-2-mobile.jpg` | Landscape and portrait photos of the workshop. |
 | `public/images/hero/hero-3.jpg` and `hero-3-mobile.jpg` | Landscape and portrait photos of the Helmet Spa. |
 | `src/lib/hero.js` | Review the three supplied labels, headlines and calls to action. Add descriptive alt text for any image that conveys information beyond its accompanying slide copy. |
