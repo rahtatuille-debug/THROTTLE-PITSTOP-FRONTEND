@@ -78,7 +78,7 @@ export default function Hero() {
     <section
       aria-label="Shop and workshop highlights"
       aria-roledescription="carousel"
-      className="on-dark relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-throttle-ink text-white"
+      className="on-dark relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-brand-black text-white"
       onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
       onPointerLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}
@@ -105,7 +105,7 @@ export default function Hero() {
           className={`object-cover motion-safe:transition-opacity motion-safe:duration-200 ${index === 0 && !initialMediaReady ? "hero-media-pending" : ""}`}
         />
       </picture>
-      <div className="absolute inset-0 -z-10 bg-black/40" aria-hidden="true" />
+      <div className="absolute inset-0 -z-10 bg-brand-black/60" aria-hidden="true" />
       <div className="site-container pb-24 pt-36 text-center sm:pb-28">
         <div aria-live={focused || paused || reducedMotion ? "polite" : "off"} aria-atomic="true">
           <div key={slide.image} className="route-content">
@@ -119,7 +119,7 @@ export default function Hero() {
         <div className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-1" role="group" aria-label="Hero slides" onKeyDown={onArrow}>
           {HERO_SLIDES.map(({ label }, position) => (
             <button type="button" key={label} aria-label={`Show ${label} slide`} aria-pressed={position === index} onClick={() => setIndex(position)} className="icon-button px-2">
-              <span className={`h-0.5 w-7 sm:w-9 ${position === index ? "bg-white" : "bg-white/45"}`} />
+              <span className={`h-0.5 w-7 sm:w-9 ${position === index ? "bg-brand-orange" : "bg-grey-secondary"}`} />
             </button>
           ))}
           {!reducedMotion && (

@@ -41,7 +41,7 @@ export default async function HomePage() {
       <Hero />
       <CategoryGrid categories={categories} />
 
-      <section className="border-y border-throttle-line bg-throttle-cream" aria-labelledby="featured-heading">
+      <section className="border-y border-grey-700 bg-grey-900" aria-labelledby="featured-heading">
         <div className="site-container section-space">
           <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-x-5 gap-y-2 sm:mb-9">
             <h2 id="featured-heading" className="text-h2">Featured gear</h2>
@@ -52,19 +52,19 @@ export default async function HomePage() {
               {products.slice(0, 4).map((product) => <ProductCard key={product.id} product={product} />)}
             </div>
           ) : (
-            <p className="text-throttle-grey">{catalog ? "No products to show yet." : "The catalogue is temporarily unavailable."}</p>
+            <p className="text-grey-secondary">{catalog ? "No products to show yet." : "The catalogue is temporarily unavailable."}</p>
           )}
         </div>
       </section>
 
-      <section id="helmet-spa" className="site-container section-space scroll-mt-20" aria-labelledby="spa-heading">
+      <section id="helmet-spa" className="on-orange spa-band site-container section-space scroll-mt-20" aria-labelledby="spa-heading">
         <Reveal className="grid items-center gap-7 md:grid-cols-2 md:gap-12">
-          <div className="relative aspect-[4/3] bg-throttle-ink">
+          <div className="relative aspect-[4/3] bg-brand-black">
             <Image src="/images/helmet-spa.jpg" alt="Replace me with a photograph of the helmet spa" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
           </div>
           <div>
             <h2 id="spa-heading" className="text-h2">Pitstop Helmet Spa</h2>
-            <p className="mt-4 text-throttle-grey">Book a helmet steam clean at Throttle Pitstop.</p>
+            <p className="mt-4 text-brand-black">Book a helmet steam clean at Throttle Pitstop.</p>
             <a href={whatsappHref("Hi Throttle Pitstop, I'd like to book a helmet steam clean.")} className="text-link mt-4">Book on WhatsApp <ArrowUpRight /></a>
           </div>
         </Reveal>

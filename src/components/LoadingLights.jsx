@@ -120,11 +120,11 @@ export default function LoadingLights() {
         "--lights-out": `${LIGHTS_OUT_MS}ms`,
       }}
     >
-      <div className="loading-panel absolute inset-0 grid place-items-center bg-throttle-loading-black">
+      <div className="loading-panel absolute inset-0 grid place-items-center bg-brand-black">
         <div aria-hidden="true" className="loading-signals flex gap-[clamp(0.75rem,3vw,2.25rem)]">
           {Array.from({ length: LIGHT_COUNT }, (_, index) => (
-            <span key={index} className="relative size-[clamp(2.1rem,12vw,6.5rem)] rounded-full bg-throttle-signal-off">
-              <span className="loading-signal absolute inset-0 rounded-full bg-throttle-signal-red" style={{ "--signal-delay": `${INTRO_MS + (index + 1) * LIGHT_INTERVAL_MS}ms` }} />
+            <span key={index} className="relative size-[clamp(2.1rem,12vw,6.5rem)] rounded-full bg-grey-700">
+              <span className="loading-signal absolute inset-0 rounded-full bg-signal-red" style={{ "--signal-delay": `${INTRO_MS + (index + 1) * LIGHT_INTERVAL_MS}ms` }} />
             </span>
           ))}
         </div>

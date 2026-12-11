@@ -41,6 +41,18 @@
   .sticky-tools { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
 }
 
+/* Extend only the Spa background to the viewport; preserve its content box. */
+.spa-band { position: relative; isolation: isolate; }
+.spa-band::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  z-index: -1;
+  background: theme(colors.brand-orange);
+}
+
 dialog { max-height: 100dvh; }
 dialog::backdrop { background: theme(colors.brand-black / 45%); }
 body:has(dialog[open]) { overflow: hidden; }
