@@ -20,19 +20,13 @@
   .site-container { @apply mx-auto w-full max-w-site px-5 sm:px-8 lg:px-14; }
   .section-space { @apply py-14 sm:py-20 lg:py-24; }
   .eyebrow { @apply text-label font-semibold uppercase; }
-  .display-xl { @apply heading text-hero; }
-  .display-lg { @apply heading text-h1; }
-  .display-md { @apply heading text-h2; }
   .price { @apply tabular-nums font-semibold; }
   .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 px-5 py-2.5 text-small font-semibold transition-colors; }
   .btn-primary { @apply btn bg-throttle-orange text-throttle-ink hover:bg-throttle-ink hover:text-white; }
   .on-dark .btn-primary:hover { @apply bg-white text-throttle-ink; }
-  .btn-dark { @apply btn bg-throttle-ink text-white hover:bg-throttle-orange hover:text-throttle-ink; }
   .btn-ghost-dark { @apply btn border border-throttle-ink text-throttle-ink hover:bg-throttle-ink hover:text-white; }
-  .btn-ghost-light { @apply btn border border-white text-white hover:bg-white hover:text-throttle-ink; }
   .btn:disabled { @apply cursor-not-allowed opacity-50; }
   .text-link { @apply inline-flex min-h-11 items-center gap-2 font-semibold underline decoration-throttle-orange decoration-2 underline-offset-[5px]; }
-  .link-underline { @apply underline decoration-throttle-orange underline-offset-4; }
   .field-label { @apply mb-2 block text-small font-semibold; }
   .field { @apply min-h-11 w-full border border-throttle-grey bg-white px-3 py-2 text-body text-throttle-ink; }
   .icon-button { @apply inline-flex h-11 min-w-11 items-center justify-center; }

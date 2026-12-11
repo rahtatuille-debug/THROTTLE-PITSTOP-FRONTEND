@@ -87,10 +87,12 @@ export default function Hero() {
       </picture>
       <div className="absolute inset-0 -z-10 bg-black/40" aria-hidden="true" />
       <div className="site-container pb-24 pt-36 text-center sm:pb-28">
-        <div aria-live={focused || paused || reducedMotion ? "polite" : "off"} key={slide.image} className="route-content">
-          <p className="eyebrow mb-3">{slide.label}</p>
-          <h1 className="mx-auto max-w-5xl text-hero">{slide.title}</h1>
-          <Link href={slide.href} className="text-link mt-4 sm:mt-6">{slide.action}<ArrowRight /></Link>
+        <div aria-live={focused || paused || reducedMotion ? "polite" : "off"} aria-atomic="true">
+          <div key={slide.image} className="route-content">
+            <p className="eyebrow mb-3">{slide.label}</p>
+            <h1 className="mx-auto max-w-5xl text-hero">{slide.title}</h1>
+            <Link href={slide.href} className="text-link mt-4 sm:mt-6">{slide.action}<ArrowRight /></Link>
+          </div>
         </div>
       </div>
       {count > 1 && (
