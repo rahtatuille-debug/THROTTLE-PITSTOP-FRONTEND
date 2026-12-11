@@ -111,7 +111,7 @@ export default function Hero() {
           <div key={slide.image} className="route-content">
             <p className="eyebrow mb-3">{slide.label}</p>
             <h1 className="mx-auto max-w-5xl text-hero">{slide.title}</h1>
-            <Link href={slide.href} className="text-link mt-4 sm:mt-6">{slide.action}<ArrowRight /></Link>
+            <Link href={slide.href} className="text-link bg-transparent text-white mt-4 sm:mt-6">{slide.action}<ArrowRight /></Link>
           </div>
         </div>
       </div>

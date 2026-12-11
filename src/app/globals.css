@@ -35,6 +35,7 @@
   .field:focus { outline: 2px solid theme(colors.brand-orange); outline-offset: 3px; }
   .on-orange { @apply bg-brand-orange text-brand-black; }
   .on-orange .text-link { @apply bg-transparent text-brand-black decoration-brand-black; }
+  .header-over-hero :focus-visible { outline-color: theme(colors.white); }
   .on-orange :focus-visible { outline: 2px solid theme(colors.brand-black); outline-offset: 3px; }
   .on-orange .btn-ghost-dark { @apply border-brand-black bg-transparent text-brand-black hover:bg-brand-black hover:text-brand-orange; }
   .icon-button { @apply inline-flex h-11 min-w-11 items-center justify-center; }

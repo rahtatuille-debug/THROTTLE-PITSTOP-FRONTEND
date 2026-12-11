@@ -22,7 +22,7 @@ export default function ShopFilters({ categories, active, count }) {
   const [open, setOpen] = useState(false);
   const category = categories.find(({ slug }) => slug === active);
   return (
-    <div className="sticky top-16 z-20 border-b border-grey-700 bg-brand-black sm:top-20">
+    <div className="sticky top-[60px] z-20 border-b border-grey-700 bg-brand-black lg:top-[72px]">
       <div className="site-container flex min-h-16 items-center justify-between gap-4 py-2">
         <button type="button" className="btn-ghost-dark lg:hidden" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
           Filter{category ? ` · ${category.name}` : ""}
