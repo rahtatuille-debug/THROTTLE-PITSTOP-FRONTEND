@@ -17,6 +17,9 @@ module.exports = {
       "signal-red": "#E10600",
     },
     extend: {
+      ringColor: ({ theme }) => ({ DEFAULT: theme("colors.brand-orange") }),
+      ringOpacity: { DEFAULT: "1" },
+      ringOffsetColor: ({ theme }) => ({ DEFAULT: theme("colors.brand-black") }),
       fontFamily: { archivo: ["var(--font-archivo)", "sans-serif"] },
       fontSize: {
         hero: ["clamp(2.25rem, 6vw, 5.5rem)", { lineHeight: "1.02", letterSpacing: "-0.025em" }],
