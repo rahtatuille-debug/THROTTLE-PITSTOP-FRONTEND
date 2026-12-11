@@ -2,19 +2,31 @@
 module.exports = {
   content: ["./src/app/**/*.{js,jsx}", "./src/components/**/*.{js,jsx}"],
   theme: {
-    extend: {
-      colors: {
-        throttle: {
-          orange: "#FF6600",
-          "signal-red": "#E10600",
-          "signal-off": "#2A2A2A",
-          "loading-black": "#0A0A0A",
-          ink: "#1E1E1E",
-          cream: "#F5F5F4",
-          line: "#D9D9D7",
-          grey: "#575757",
-        },
+    colors: {
+      transparent: "transparent",
+      current: "currentColor",
+      "brand-orange": "#FF6600",
+      "brand-black": "#0A0A0A",
+      "grey-900": "#141414",
+      "grey-800": "#1C1C1C",
+      "grey-700": "#2A2A2A",
+      "grey-secondary": "#B3B3B3",
+      white: "#FFFFFF",
+      "signal-red": "#E10600",
+      // Transitional aliases while each surface is migrated in order.
+      black: "#0A0A0A",
+      throttle: {
+        orange: "#FF6600",
+        "signal-red": "#E10600",
+        "signal-off": "#2A2A2A",
+        "loading-black": "#0A0A0A",
+        ink: "#0A0A0A",
+        cream: "#141414",
+        line: "#2A2A2A",
+        grey: "#B3B3B3",
       },
+    },
+    extend: {
       fontFamily: { archivo: ["var(--font-archivo)", "sans-serif"] },
       fontSize: {
         hero: ["clamp(2.25rem, 6vw, 5.5rem)", { lineHeight: "1.02", letterSpacing: "-0.025em" }],
