@@ -20,7 +20,7 @@ export default function Dialog({ open, onClose, title, children, className = "" 
       onClick={(event) => { if (event.target === ref.current) onClose(); }}
     >
       <div className="flex h-full min-h-0 flex-col">
-        <div className="flex items-center justify-between gap-4 border-b border-current/20 px-5 py-4 sm:px-7">
+        <div className="flex items-center justify-between gap-4 border-b border-grey-700 px-5 py-4 sm:px-7">
           <h2 className="text-h3">{title}</h2>
           <button type="button" className="icon-button" onClick={onClose} aria-label={`Close ${title.toLowerCase()}`}>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="h-5 w-5">

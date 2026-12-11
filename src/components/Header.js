@@ -33,7 +33,7 @@ export default function Header() {
 
   return (
     <>
-      <header className={`${home ? "fixed" : "sticky"} on-dark inset-x-0 top-0 z-40 text-white transition-colors ${!home || scrolled ? "bg-throttle-ink" : "bg-transparent"}`}>
+      <header className={`${home ? "fixed" : "sticky"} on-dark inset-x-0 top-0 z-40 text-white transition-colors ${!home || scrolled ? "bg-brand-black" : "bg-brand-black"}`}>
         <div className="site-container grid h-16 grid-cols-[1fr_auto_1fr] items-center sm:h-20">
           <button type="button" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)} className="icon-button justify-self-start gap-2">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="h-5 w-5">
@@ -46,21 +46,21 @@ export default function Header() {
           </Link>
           <nav aria-label="Store" className="flex items-center justify-end gap-3 sm:gap-6">
             {NAV_LINKS.slice(0, 2).map(([href, name]) => (
-              <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className="hidden min-h-11 items-center text-small font-semibold hover:underline sm:inline-flex">
+              <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className="hidden min-h-11 items-center text-small font-semibold hover:text-brand-orange aria-[current=page]:text-brand-orange hover:underline sm:inline-flex">
                 {name}
               </Link>
             ))}
             <button type="button" className="icon-button gap-1" aria-label={`Cart, ${itemCount} items`} aria-haspopup="dialog" aria-expanded={cartOpen} onClick={() => setCartOpen(true)}>
               <BagIcon />
-              <span className="text-small tabular-nums">{itemCount}</span>
+              <span className="bg-brand-orange text-brand-black text-small tabular-nums">{itemCount}</span>
             </button>
           </nav>
         </div>
       </header>
-      <Dialog open={menuOpen} onClose={() => setMenuOpen(false)} title="Menu" className="on-dark fixed inset-0 m-0 h-[100dvh] w-full max-w-none bg-throttle-ink text-white sm:max-w-md">
+      <Dialog open={menuOpen} onClose={() => setMenuOpen(false)} title="Menu" className="on-dark fixed inset-0 m-0 h-[100dvh] w-full max-w-none bg-brand-black text-white sm:max-w-md">
         <nav aria-label="Main menu" className="flex flex-col px-5 py-5 sm:px-7">
           {[["/", "Home"], ...NAV_LINKS, ["/cart", "Cart"]].map(([href, name]) => (
-            <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={() => setMenuOpen(false)} className="heading border-b border-white/25 py-4 text-h2 hover:text-throttle-orange">
+            <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={() => setMenuOpen(false)} className="heading border-b border-grey-700 py-4 text-h2 hover:text-brand-orange aria-[current=page]:text-brand-orange">
               {name}
             </Link>
           ))}
