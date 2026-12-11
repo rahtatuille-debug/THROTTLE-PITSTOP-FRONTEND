@@ -11,7 +11,7 @@ function FilterLinks({ categories, active, onSelect }) {
       href={slug ? `/shop?category__slug=${encodeURIComponent(slug)}` : "/shop"}
       onClick={onSelect}
       aria-current={(slug || null) === active ? "page" : undefined}
-      className={`inline-flex min-h-11 items-center border px-3 text-small font-semibold ${(slug || null) === active ? "border-brand-orange bg-brand-orange text-brand-black" : "border-grey-secondary text-brand-orange hover:border-brand-orange"}`}
+      className={`inline-flex min-h-11 items-center border px-3 text-small font-semibold ${(slug || null) === active ? "border-brand-orange bg-brand-orange text-brand-black" : "border-grey-secondary bg-brand-black text-brand-orange hover:border-brand-orange"}`}
     >
       {name}
     </Link>

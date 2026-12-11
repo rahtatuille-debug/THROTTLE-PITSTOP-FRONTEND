@@ -13,18 +13,6 @@ module.exports = {
       "grey-secondary": "#B3B3B3",
       white: "#FFFFFF",
       "signal-red": "#E10600",
-      // Transitional aliases while each surface is migrated in order.
-      black: "#0A0A0A",
-      throttle: {
-        orange: "#FF6600",
-        "signal-red": "#E10600",
-        "signal-off": "#2A2A2A",
-        "loading-black": "#0A0A0A",
-        ink: "#0A0A0A",
-        cream: "#141414",
-        line: "#2A2A2A",
-        grey: "#B3B3B3",
-      },
     },
     extend: {
       fontFamily: { archivo: ["var(--font-archivo)", "sans-serif"] },

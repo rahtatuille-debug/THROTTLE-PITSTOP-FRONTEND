@@ -10,12 +10,12 @@ export default function ContactPage() {
       <section className="site-container section-space grid gap-9 md:grid-cols-3">
         <div>
           <h2 className="text-h3">Find us</h2>
-          <address className="mt-3 not-italic text-throttle-grey">{SHOP_LOCATION.join(", ")}</address>
+          <address className="mt-3 not-italic text-grey-secondary">{SHOP_LOCATION.join(", ")}</address>
           <a href={SHOP_MAP_URL} className="text-link mt-2">Get directions</a>
         </div>
         <div>
           <h2 className="text-h3">Opening hours</h2>
-          <dl className="mt-3 space-y-2 text-throttle-grey">
+          <dl className="mt-3 space-y-2 text-grey-secondary">
             {SHOP_HOURS.map(({ days, time }) => <div key={days}><dt>{days}</dt><dd>{time}</dd></div>)}
           </dl>
         </div>

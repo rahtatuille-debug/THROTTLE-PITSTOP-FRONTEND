@@ -118,12 +118,12 @@ export default function Hero() {
       {count > 1 && (
         <div className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-1" role="group" aria-label="Hero slides" onKeyDown={onArrow}>
           {HERO_SLIDES.map(({ label }, position) => (
-            <button type="button" key={label} aria-label={`Show ${label} slide`} aria-pressed={position === index} onClick={() => setIndex(position)} className="icon-button px-2">
+            <button type="button" key={label} aria-label={`Show ${label} slide`} aria-pressed={position === index} onClick={() => setIndex(position)} className="icon-button bg-brand-black px-2">
               <span className={`h-0.5 w-7 sm:w-9 ${position === index ? "bg-brand-orange" : "bg-grey-secondary"}`} />
             </button>
           ))}
           {!reducedMotion && (
-            <button type="button" aria-label={paused ? "Play slides" : "Pause slides"} onClick={() => setPaused(!paused)} className="icon-button">
+            <button type="button" aria-label={paused ? "Play slides" : "Pause slides"} onClick={() => setPaused(!paused)} className="icon-button bg-brand-black">
               <svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-4 w-4">
                 {paused ? <path d="m6 4 8 5-8 5z" /> : <path d="M6 4v10M12 4v10" />}
               </svg>

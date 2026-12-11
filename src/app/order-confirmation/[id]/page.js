@@ -37,18 +37,18 @@ export default function OrderConfirmationPage({ params }) {
         ) : !order ? <p role="status">Loading your order…</p> : (
           <div className="grid gap-8 lg:grid-cols-[1fr_22rem] lg:gap-14">
             <div>
-              <p className="text-small text-throttle-grey">Order reference</p>
+              <p className="text-small text-grey-secondary">Order reference</p>
               <p className="mt-1 break-all font-semibold tabular-nums">{order.reference || `#${order.id}`}</p>
-              <p className="mt-4 max-w-prose text-throttle-grey">Thanks, {order.customer_name}. {order.payment_method === "mpesa" ? "The shop will contact you about M-Pesa payment." : "The shop will confirm your order by phone."}</p>
+              <p className="mt-4 max-w-prose text-grey-secondary">Thanks, {order.customer_name}. {order.payment_method === "mpesa" ? "The shop will contact you about M-Pesa payment." : "The shop will confirm your order by phone."}</p>
               <div className="mt-5 flex flex-wrap gap-2"><SupportLinks /></div>
               <Link href="/shop" className="text-link mt-5">Back to the shop</Link>
             </div>
-            <div className="self-start border border-throttle-line p-5 sm:p-7">
+            <div className="self-start bg-grey-900 border border-grey-700 p-5 sm:p-7">
               <h2 className="text-h3">Items ordered</h2>
-              <ul className="mt-4 divide-y divide-throttle-line">
+              <ul className="mt-4 divide-y divide-grey-700">
                 {order.items.map((item) => <li key={item.id} className="flex justify-between gap-3 py-3 text-small"><span>{item.product_name}{[item.size, item.colour].filter(Boolean).map((value) => ` · ${value}`)} × {item.quantity}</span><span className="price shrink-0">{formatKES(item.line_total)}</span></li>)}
               </ul>
-              {order.delivery_fee != null && <p className="flex justify-between gap-3 border-t border-throttle-line pt-3 text-small"><span>Delivery</span><span className="price">{formatKES(order.delivery_fee)}</span></p>}
+              {order.delivery_fee != null && <p className="flex justify-between gap-3 border-t border-grey-700 pt-3 text-small"><span>Delivery</span><span className="price">{formatKES(order.delivery_fee)}</span></p>}
               <p className="mt-3 flex justify-between gap-3 font-semibold"><span>Total</span><span className="price">{formatKES(order.total)}</span></p>
             </div>
           </div>

@@ -34,7 +34,7 @@ export default function ProductCard({ product }) {
           <Image src={alternate} alt="" fill sizes={SIZES} className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100" />
         )}
       </div>
-      <p className="mt-3 font-semibold group-hover:text-brand-orange group-hover:underline group-hover:underline-offset-4">{product.name}</p>
+      <p className="mt-3 font-semibold group-hover:bg-brand-black group-hover:text-brand-orange group-hover:underline group-hover:underline-offset-4">{product.name}</p>
       <p className="price mt-1 text-small">{formatKES(product.price)}</p>
     </Link>
   );

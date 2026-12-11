@@ -11,7 +11,7 @@ export default function AboutPage() {
       <section className="site-container section-space">
         <div className="max-w-prose">
           <p>Throttle Pitstop is a motorcycle gear shop and workshop at {SHOP_LOCATION.join(", ")}.</p>
-          <p className="mt-5 text-throttle-grey">TODO: Add the story of the shop and introduce the team.</p>
+          <p className="mt-5 text-grey-secondary">TODO: Add the story of the shop and introduce the team.</p>
           <Link href="/contact" className="text-link mt-5">Visit the shop</Link>
         </div>
       </section>
