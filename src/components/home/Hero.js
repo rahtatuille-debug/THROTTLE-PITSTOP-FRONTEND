@@ -3,9 +3,9 @@ import RevGauge from "@/components/home/RevGauge";
 import { ArrowRight } from "@/components/Icons";
 
 const HERO_LINES = [
-  { text: "Gear up.", className: "text-white" },
-  { text: "Ride out.", className: "text-outline text-white" },
-  { text: "Come back.", className: "text-throttle-orange" },
+  { text: "GEAR THAT", className: "text-white" },
+  { text: "EARNS ITS", className: "text-outline text-white" },
+  { text: "KEEP", className: "text-throttle-orange" },
 ];
 
 const HERO_STATS = [
