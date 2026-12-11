@@ -31,12 +31,12 @@ export default async function ShopPage({ searchParams }) {
 
   return (
     <>
-      <PageHero eyebrow="The shop" title="Gear" accent="up." watermark="SHOP">
+      <PageHero compactMobile eyebrow="The shop" title="Gear" accent="up." watermark="SHOP">
         Everything currently in stock at Anwar Center, Karen. Pay with M-Pesa
         or cash on delivery.
       </PageHero>
 
-      <section className="max-w-7xl mx-auto px-6 py-16 md:py-20">
+      <section className="max-w-7xl mx-auto px-6 pt-4 pb-12 md:py-20">
         {loadError ? (
           <div className="border border-dashed border-throttle-ink/20 p-14 text-center font-body text-throttle-grey">
             <p>We couldn&apos;t load the catalogue right now. Please try again shortly.</p>
@@ -44,7 +44,7 @@ export default async function ShopPage({ searchParams }) {
           </div>
         ) : (
           <>
-            <div className="mb-12 flex flex-col gap-6 border-b border-throttle-line pb-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="mb-4 flex flex-col gap-2 border-b border-throttle-line pb-3 md:mb-12 md:gap-6 md:pb-8 lg:flex-row lg:items-center lg:justify-between">
               <nav className="no-scrollbar -mx-6 flex gap-2 overflow-x-auto px-6 lg:mx-0 lg:px-0" aria-label="Filter by category">
                 {filters.map((cat) => {
                   const active = cat.slug ? categorySlug === cat.slug : !categorySlug;

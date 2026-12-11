@@ -2,7 +2,7 @@
  * Black banner used at the top of every inner page, so each page opens
  * with the same bold, dark statement as the home hero.
  */
-export default function PageHero({ eyebrow, title, accent, children, watermark }) {
+export default function PageHero({ eyebrow, title, accent, children, watermark, compactMobile = false }) {
   return (
     <section className="relative overflow-hidden bg-throttle-ink text-white grain">
       <div className="absolute inset-0 grid-lines" aria-hidden="true" />
@@ -19,15 +19,15 @@ export default function PageHero({ eyebrow, title, accent, children, watermark }
         </span>
       )}
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 pt-40 pb-16 md:pt-44 md:pb-20">
-        {eyebrow && <p className="eyebrow animate-fade-up">{eyebrow}</p>}
-        <h1 className="display-lg mt-5 overflow-hidden">
+      <div className={`relative z-10 max-w-7xl mx-auto px-6 md:pt-44 md:pb-20 ${compactMobile ? "pt-32 pb-3" : "pt-40 pb-16"}`}>
+        {eyebrow && <p className={`eyebrow animate-fade-up ${compactMobile ? "hidden md:inline-flex" : ""}`}>{eyebrow}</p>}
+        <h1 className={compactMobile ? "font-display text-4xl leading-none tracking-wide md:display-lg md:mt-5 overflow-hidden" : "display-lg mt-5 overflow-hidden"}>
           <span className="block animate-rise-in">
             {title} {accent && <span className="text-throttle-orange">{accent}</span>}
           </span>
         </h1>
         {children && (
-          <div className="mt-6 max-w-xl font-body text-white/60 animate-fade-up [animation-delay:200ms]">
+          <div className={`mt-6 max-w-xl font-body text-white/60 animate-fade-up [animation-delay:200ms] ${compactMobile ? "hidden md:block" : ""}`}>
             {children}
           </div>
         )}
