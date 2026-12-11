@@ -143,13 +143,13 @@ export default function LoadingScreen() {
 
       const turnStart = fullAt + HOLD_DURATION_MS;
       const exitStart = turnStart + settleDuration;
-      if (reduced) logo.current.style.transform = "rotateY(0deg)";
+      if (reduced) logo.current.style.transform = "rotate(0deg)";
       else {
         const startAngle = turnStart / SPIN_PERIOD_MS * 360;
         const finalAngle = Math.ceil(startAngle / 360) * 360;
         const angle = elapsed < turnStart ? elapsed / SPIN_PERIOD_MS * 360
           : startAngle + (finalAngle - startAngle) * easeOut(clamp((elapsed - turnStart) / SPIN_SETTLE_MS));
-        logo.current.style.transform = `rotateY(${angle}deg)`;
+        logo.current.style.transform = `rotate(${angle}deg)`;
       }
       if (elapsed >= exitStart) {
         const amount = clamp((elapsed - exitStart) / exitDuration);
@@ -180,8 +180,8 @@ export default function LoadingScreen() {
       <div ref={panel} className="loading-screen pointer-events-none fixed inset-0 z-[100] place-items-center bg-throttle-ink" role="status" aria-live="polite">
         <span className="sr-only">Loading</span>
         <div aria-hidden="true" className="flex flex-col items-center gap-8">
-          <div style={{ perspective: "800px" }}>
-            <div ref={logo} style={{ backfaceVisibility: "visible", transformStyle: "preserve-3d" }}>
+          <div className="grid size-[160px] place-items-center md:size-[220px]">
+            <div ref={logo} className="origin-center">
               <Image src="/logo-mark.png" alt="" width={595} height={408} priority className="h-auto w-[160px] md:w-[220px]" />
             </div>
           </div>
