@@ -19,15 +19,15 @@ export default function CartPage() {
         ) : (
           <div className="grid gap-8 lg:grid-cols-[1fr_22rem] lg:gap-14">
             <CartItems />
-            <div className="self-start border border-throttle-line p-5">
+            <div className="self-start bg-grey-900 border border-grey-700 p-5">
               <h2 className="text-h3">Subtotal</h2>
               <p className="price mt-2 text-h3">{formatKES(subtotal)}</p>
-              <p className="mt-2 text-small text-throttle-grey">Choose delivery or pickup at checkout.</p>
+              <p className="mt-2 text-small text-grey-secondary">Choose delivery or pickup at checkout.</p>
               <Link href="/checkout" className="btn-primary mt-5 hidden w-full sm:inline-flex">Checkout</Link>
             </div>
           </div>
         )}
-        <div className="sticky-tools fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-throttle-line bg-white px-3 pt-2 sm:hidden">
+        <div className="sticky-tools fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-grey-700 bg-grey-900 px-3 pt-2 sm:hidden">
           <Link href={items.length ? "/checkout" : "/shop"} className="btn-primary flex-1">{items.length ? "Checkout" : "Shop gear"}</Link>
           <SupportLinks />
         </div>
