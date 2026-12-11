@@ -1,5 +1,6 @@
 import { Bebas_Neue, Inter } from "next/font/google";
 import "./globals.css";
+import LoadingScreen, { LoadingScreenBootstrap } from "@/components/LoadingScreen";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/context/CartContext";
@@ -31,10 +32,12 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${bebasNeue.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
+        <LoadingScreenBootstrap />
         {/* Flags that JS is running, so scroll-reveal styles only hide content when they can reveal it */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body className="font-body bg-white text-throttle-ink">
+        <LoadingScreen />
         <CartProvider>
           <Header />
           <main>{children}</main>
