@@ -52,3 +52,32 @@ body:has(dialog[open]) { overflow: hidden; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.loading-cover { display: none; }
+html[data-loading-lights] .loading-cover {
+  display: block;
+  animation: loading-deadline 1900ms steps(1, end) both;
+}
+.loading-panel { transition: transform 400ms ease-in; }
+.loading-signal { animation: light-on 1ms steps(1, end) var(--signal-delay) both; }
+.loading-cover:is([data-phase="dark"], [data-phase="exiting"]) .loading-signal { animation: none; opacity: 0; }
+.loading-cover[data-phase="exiting"] .loading-panel { transform: translateY(-100%); }
+
+@keyframes light-on {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes loading-deadline {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-loading-lights] .loading-cover { animation: loading-deadline 1900ms steps(1, end) both !important; }
+  .loading-signals { display: none; }
+  .loading-panel { transition: opacity 200ms ease-out !important; }
+  .loading-cover[data-phase="exiting"] .loading-panel { transform: none; opacity: 0; }
+}
+
+@media (scripting: enabled) {
+  .hero-media-pending { opacity: 0; }
+}

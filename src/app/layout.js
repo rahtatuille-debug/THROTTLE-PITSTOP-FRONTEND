@@ -1,5 +1,6 @@
 import { Archivo } from "next/font/google";
 import "./globals.css";
+import LoadingLights, { LoadingLightsBootstrap } from "@/components/LoadingLights";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/context/CartContext";
@@ -22,11 +23,13 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en-KE" className={archivo.variable}>
+    <html lang="en-KE" className={archivo.variable} suppressHydrationWarning>
+      <head><LoadingLightsBootstrap /></head>
       <body>
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-white focus:p-3">
           Skip to content
         </a>
+        <LoadingLights />
         <CartProvider>
           <Header />
           <main id="main-content" tabIndex={-1}>{children}</main>

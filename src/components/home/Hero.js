@@ -3,10 +3,12 @@
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { reportHeroMediaReady } from "@/components/LoadingLights";
 import { ArrowRight } from "@/components/Icons";
 import { HERO_SLIDES } from "@/lib/hero";
 
 export default function Hero() {
+  const [initialMediaReady, setInitialMediaReady] = useState(false);
   const [index, setIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -62,6 +64,12 @@ export default function Hero() {
   const media = `/images/hero/hero-${slide.image}`;
   const mobile = getImageProps({ src: `${media}-mobile.jpg`, alt: "", width: 780, height: 1280, sizes: "100vw" });
 
+  function settleInitialMedia() {
+    if (index !== 0) return;
+    setInitialMediaReady(true);
+    reportHeroMediaReady();
+  }
+
   return (
     <section
       aria-label="Shop and workshop highlights"
@@ -82,7 +90,9 @@ export default function Hero() {
           sizes="100vw"
           loading={index === 0 ? "eager" : undefined}
           fetchPriority={index === 0 ? "high" : "auto"}
-          className="object-cover"
+          onLoad={settleInitialMedia}
+          onError={settleInitialMedia}
+          className={`object-cover motion-safe:transition-opacity motion-safe:duration-200 ${index === 0 && !initialMediaReady ? "hero-media-pending" : ""}`}
         />
       </picture>
       <div className="absolute inset-0 -z-10 bg-black/40" aria-hidden="true" />

@@ -6,6 +6,8 @@ module.exports = {
       colors: {
         throttle: {
           orange: "#FF6600",
+          "signal-red": "#E10600",
+          "signal-off": "#2E2E2E",
           ink: "#1E1E1E",
           cream: "#F5F5F4",
           line: "#D9D9D7",
