@@ -6,9 +6,9 @@ import { ArrowUpRight } from "@/components/Icons";
 // Slugs match the backend's slugify(category.name).
 const CATEGORIES = [
   { name: "Helmets", slug: "helmets", image: "/images/categories/helmets.jpg", blurb: "Full-face, modular & open-face lids" },
-  { name: "Jackets", slug: "jackets", blurb: "Armoured, abrasion-resistant" },
-  { name: "Gloves", slug: "gloves", blurb: "Grip and knuckle protection" },
-  { name: "Boots", slug: "boots", blurb: "Ankle support, all weather" },
+  { name: "Jackets", slug: "jackets", image: "/images/categories/jackets.avif", blurb: "Armoured, abrasion-resistant" },
+  { name: "Gloves", slug: "gloves", image: "/images/categories/gloves.jpg", blurb: "Grip and knuckle protection" },
+  { name: "Boots", slug: "boots", image: "/images/categories/boots.jpg", blurb: "Ankle support, all weather" },
   { name: "Spare Parts", slug: "spare-parts", blurb: "Chains, sprockets & more" },
 ];
 
@@ -43,8 +43,8 @@ export default function CategoryGrid() {
             >
               {cat.image ? (
                 <>
-                  <Image src={cat.image} alt="" fill sizes="(min-width: 1280px) 608px, (min-width: 1024px) calc(50vw - 32px), calc(100vw - 48px)" className="-z-20 object-cover object-[center_25%] transition-transform duration-500 motion-safe:group-hover:scale-105" />
-                  <span className="absolute inset-0 -z-10 bg-black/40" aria-hidden="true" />
+                  <Image src={cat.image} alt="" fill sizes={i === 0 ? "(min-width: 1280px) 608px, (min-width: 1024px) calc(50vw - 32px), calc(100vw - 48px)" : "(min-width: 1280px) 296px, (min-width: 1024px) calc(25vw - 24px), (min-width: 640px) calc(50vw - 32px), calc(100vw - 48px)"} className={`-z-20 object-cover transition-transform duration-500 motion-safe:group-hover:scale-105 ${cat.slug === "helmets" || cat.slug === "jackets" ? "object-[center_25%]" : "object-center"}`} />
+                  <span className={`absolute inset-0 -z-10 ${i === 0 ? "bg-black/40" : "bg-black/60"}`} aria-hidden="true" />
                 </>
               ) : (
                 <>
