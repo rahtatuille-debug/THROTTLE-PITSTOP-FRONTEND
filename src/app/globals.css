@@ -56,25 +56,27 @@ body:has(dialog[open]) { overflow: hidden; }
 .loading-cover { display: none; }
 html[data-loading-lights] .loading-cover {
   display: block;
-  animation: loading-deadline 1900ms steps(1, end) both;
+  animation: loading-deadline var(--loading-deadline) steps(1, end) both;
 }
-.loading-panel { transition: transform 400ms ease-in; }
-.loading-signal { animation: light-on 1ms steps(1, end) var(--signal-delay) both; }
-.loading-cover:is([data-phase="dark"], [data-phase="exiting"]) .loading-signal { animation: none; opacity: 0; }
+.loading-panel { transition: transform var(--loading-slide) ease-in; }
+.loading-signal {
+  opacity: 0;
+  animation: light-pulse calc(var(--lights-out) - var(--signal-delay)) steps(1, end) var(--signal-delay) forwards;
+}
 .loading-cover[data-phase="exiting"] .loading-panel { transform: translateY(-100%); }
 
-@keyframes light-on {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes light-pulse {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 @keyframes loading-deadline {
   to { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-loading-lights] .loading-cover { animation: loading-deadline 1900ms steps(1, end) both !important; }
+  html[data-loading-lights] .loading-cover { animation: loading-deadline var(--loading-deadline) steps(1, end) both !important; }
   .loading-signals { display: none; }
-  .loading-panel { transition: opacity 200ms ease-out !important; }
+  .loading-panel { transition: opacity var(--loading-fade) ease-out !important; }
   .loading-cover[data-phase="exiting"] .loading-panel { transform: none; opacity: 0; }
 }
 

@@ -64,6 +64,10 @@ export default function Hero() {
   const media = `/images/hero/hero-${slide.image}`;
   const mobile = getImageProps({ src: `${media}-mobile.jpg`, alt: "", width: 780, height: 1280, sizes: "100vw" });
 
+  const desktop = index === 0
+    ? getImageProps({ src: `${media}.jpg`, alt: "", fill: true, sizes: "100vw" })
+    : null;
+
   function settleInitialMedia() {
     if (index !== 0) return;
     setInitialMediaReady(true);
@@ -80,6 +84,12 @@ export default function Hero() {
       onFocusCapture={() => setFocused(true)}
       onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
     >
+      {desktop && (
+        <>
+          <link rel="preload" as="image" media="(max-width: 640px)" imageSrcSet={mobile.props.srcSet} imageSizes="100vw" fetchPriority="high" />
+          <link rel="preload" as="image" media="(width > 640px)" imageSrcSet={desktop.props.srcSet} imageSizes="100vw" fetchPriority="high" />
+        </>
+      )}
       <picture ref={picture} className="absolute -inset-x-0 -top-24 bottom-0 -z-20 block">
         <source media="(max-width: 640px)" srcSet={mobile.props.srcSet} sizes="100vw" />
         <Image
