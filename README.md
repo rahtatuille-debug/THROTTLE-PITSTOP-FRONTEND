@@ -29,6 +29,15 @@ python manage.py seed_catalog
 
 ...or the shop page will show an empty state.
 
+## API configuration
+
+Production defaults to `https://throttle-pitstop-backend.onrender.com/api`;
+development defaults to `http://localhost:8000/api`. Override either with
+`NEXT_PUBLIC_API_BASE_URL` (preferred) or `NEXT_PUBLIC_API_URL`. If both are set,
+`NEXT_PUBLIC_API_BASE_URL` takes precedence. Set these before building and
+redeploy after changes. A Vercel deployment must use a publicly reachable API,
+not a localhost address.
+
 ## What's here
 
 - `/` — Home, with hero, category strip, featured products

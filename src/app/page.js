@@ -11,12 +11,12 @@ import { getProducts } from "@/lib/api";
 
 export default async function HomePage() {
   let featuredProducts = [];
+  let catalogueUnavailable = false;
   try {
     const data = await getProducts({ page_size: 4 });
     featuredProducts = (data.results || []).slice(0, 4);
   } catch (err) {
-    // Backend may not be running yet during early frontend dev - fail quietly
-    featuredProducts = [];
+    catalogueUnavailable = true;
   }
 
   return (
@@ -52,8 +52,8 @@ export default async function HomePage() {
             </div>
           ) : (
             <div className="border border-dashed border-throttle-ink/20 bg-white p-14 text-center font-body text-throttle-grey">
-              No products loaded yet. Start the backend and run{" "}
-              <code className="bg-throttle-cream px-1.5 py-0.5">python manage.py seed_catalog</code> to see gear here.
+              <p>{catalogueUnavailable ? "We couldn’t load the latest gear right now. Please try again shortly." : "New gear is on the way. Check back soon."}</p>
+              <Link href="/contact" className="inline-block mt-4 font-semibold text-throttle-ink underline underline-offset-4">Contact the shop</Link>
             </div>
           )}
         </div>

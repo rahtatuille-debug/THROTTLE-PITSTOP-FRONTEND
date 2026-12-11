@@ -1,4 +1,7 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api";
+const DEFAULT_API_BASE_URL = process.env.NODE_ENV === "production"
+  ? "https://throttle-pitstop-backend.onrender.com/api"
+  : "http://localhost:8000/api";
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_BASE_URL).replace(/\/+$/, "");
 
 /**
  * Thin fetch wrapper for the Django API. Throws on non-2xx so callers
