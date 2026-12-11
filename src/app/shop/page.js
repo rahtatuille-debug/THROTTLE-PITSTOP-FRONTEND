@@ -2,7 +2,7 @@ import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
-import { getProducts, getCategories } from "@/lib/api";
+import { getProducts, getCategories } from "@/lib/catalogue";
 
 export const metadata = {
   title: "Shop | Throttle Pitstop",

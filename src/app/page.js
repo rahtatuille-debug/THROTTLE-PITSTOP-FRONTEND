@@ -7,7 +7,7 @@ import Marquee from "@/components/home/Marquee";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import Workshop from "@/components/home/Workshop";
 import { ArrowRight } from "@/components/Icons";
-import { getProducts } from "@/lib/api";
+import { getProducts } from "@/lib/catalogue";
 
 export default async function HomePage() {
   let featuredProducts = [];
