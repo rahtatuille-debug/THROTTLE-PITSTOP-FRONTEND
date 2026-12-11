@@ -25,7 +25,7 @@ export default async function ProductPage({ params }) {
 
   return (
     <section className="site-container pb-28 pt-4 sm:pb-20 sm:pt-8">
-      <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-x-3 text-small text-throttle-grey">
+      <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-x-3 text-small text-grey-secondary">
         <Link href="/shop" className="text-link">Shop</Link>
         {product.category && <>
           <span aria-hidden="true">/</span>
@@ -35,9 +35,9 @@ export default async function ProductPage({ params }) {
       <div className="grid items-start gap-7 lg:grid-cols-[1.3fr_1fr] lg:gap-14">
         <ProductGallery photos={product.images || []} name={product.name} />
         <div>
-          <h1 className="text-h1">{product.name}</h1>
+          <h1 className="text-h1 text-brand-orange">{product.name}</h1>
           <AddToCartButton product={product} />
-          {product.description && <p className="mt-7 whitespace-pre-line border-t border-throttle-line pt-6 text-throttle-grey">{product.description}</p>}
+          {product.description && <p className="mt-7 whitespace-pre-line border-t border-grey-700 pt-6 text-grey-secondary">{product.description}</p>}
           <div className="mt-6 hidden flex-wrap gap-2 sm:flex"><SupportLinks /></div>
         </div>
       </div>

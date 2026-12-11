@@ -26,7 +26,7 @@ export default function ProductCard({ product }) {
 
   return (
     <Link href={`/shop/${product.slug}`} onPointerEnter={loadAlternate} onFocus={loadAlternate} className="group block">
-      <div className="relative aspect-[4/5] overflow-hidden bg-throttle-cream">
+      <div className="relative aspect-[4/5] overflow-hidden bg-grey-900">
         {product.primary_image
           ? <Image src={product.primary_image} alt="" fill sizes={SIZES} className="object-cover" />
           : <ProductPlaceholder />}
@@ -34,8 +34,8 @@ export default function ProductCard({ product }) {
           <Image src={alternate} alt="" fill sizes={SIZES} className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100" />
         )}
       </div>
-      <p className="mt-3 font-semibold group-hover:underline group-hover:underline-offset-4">{product.name}</p>
-      <p className="price mt-1 text-small text-throttle-grey">{formatKES(product.price)}</p>
+      <p className="mt-3 font-semibold group-hover:text-brand-orange group-hover:underline group-hover:underline-offset-4">{product.name}</p>
+      <p className="price mt-1 text-small">{formatKES(product.price)}</p>
     </Link>
   );
 }

@@ -47,7 +47,7 @@ export default function AddToCartButton({ product }) {
         </div>
       )}
       {(!variants.length || variant) && (
-        <p className="mt-3 text-small text-throttle-grey">{stock > 0 ? `${stock} in stock` : "Sold out"}</p>
+        <p className="mt-3 text-small text-grey-secondary">{stock > 0 ? `${stock} in stock` : "Sold out"}</p>
       )}
       <div className="mt-5 flex flex-wrap items-end gap-3">
         <div>
@@ -58,7 +58,7 @@ export default function AddToCartButton({ product }) {
         <button type="button" onClick={add} disabled={!limit} className="btn-primary hidden sm:inline-flex">{buttonText}</button>
       </div>
       <span className="sr-only" role="status">{added ? `${product.name} added to cart` : ""}</span>
-      <div className="sticky-tools fixed inset-x-0 bottom-0 z-30 flex justify-center gap-2 border-t border-throttle-line bg-white px-3 pt-2 sm:hidden">
+      <div className="sticky-tools fixed inset-x-0 bottom-0 z-30 flex justify-center gap-2 border-t border-brand-black on-orange px-3 pt-2 sm:hidden">
         <button type="button" onClick={add} disabled={!limit} className="btn-primary flex-1 px-3">{buttonText}</button>
         <SupportLinks message={`Hi Throttle Pitstop, I'd like to ask about ${product.name}.`} />
       </div>
