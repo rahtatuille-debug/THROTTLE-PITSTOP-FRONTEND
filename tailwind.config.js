@@ -11,6 +11,8 @@ module.exports = {
       "grey-800": "#1C1C1C",
       "grey-700": "#2A2A2A",
       "grey-secondary": "#B3B3B3",
+      // Tailwind Preflight reads this key for native placeholder colours.
+      gray: { 400: "#B3B3B3" },
       white: "#FFFFFF",
       "signal-red": "#E10600",
     },
