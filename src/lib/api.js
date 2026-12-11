@@ -1,12 +1,11 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api";
 
 /**
  * Thin fetch wrapper for the Django API. Throws on non-2xx so callers
  * can decide how to handle errors (show empty state, log, etc.)
  */
 async function apiFetch(path, options = {}) {
-  const base = typeof window === "undefined" ? API_BASE_URL : "/store-api";
-  const res = await fetch(`${base.replace(/\/$/, "")}${path}`, {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -42,7 +41,7 @@ export function getProducts(params = {}) {
 }
 
 export function getProduct(slug) {
-  return apiFetch(`/products/${encodeURIComponent(slug)}/`);
+  return apiFetch(`/products/${slug}/`);
 }
 
 export function getCategories() {
@@ -56,10 +55,6 @@ export function createOrder(payload) {
   });
 }
 
-export function getDeliveryZones() {
-  return apiFetch("/delivery-zones/");
-}
-
-export function getOrder(id, token) {
-  return apiFetch(`/orders/${encodeURIComponent(id)}/`, { headers: { "X-Order-Token": token } });
+export function getOrder(id) {
+  return apiFetch(`/orders/${id}/`);
 }

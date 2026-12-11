@@ -4,10 +4,6 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 const CartContext = createContext(null);
 
-export function cartLineKey(item) {
-  return item.variantId ? `${item.productId}:${item.variantId}` : String(item.productId);
-}
-
 const STORAGE_KEY = "throttle-pitstop-cart";
 
 export function CartProvider({ children }) {
@@ -42,45 +38,44 @@ export function CartProvider({ children }) {
     }
   }, [items, hydrated]);
 
-  function addItem(product, quantity = 1, variant) {
-    const line = {
-      productId: product.id,
-      variantId: variant?.id,
-      options: [variant?.size, variant?.colour].filter(Boolean).join(" / "),
-      slug: product.slug,
-      name: product.name,
-      price: variant?.price ?? product.price,
-      maxStock: variant?.stock ?? product.stock,
-      primaryImage: product.primary_image ?? product.images?.[0]?.image ?? null,
-      quantity,
-    };
-    const key = cartLineKey(line);
-    setItems((previous) => {
-      const existing = previous.find((item) => cartLineKey(item) === key);
-      const updated = {
-        ...line,
-        quantity: Math.min(quantity + (existing?.quantity ?? 0), line.maxStock ?? 999, 999),
-      };
-      return existing
-        ? previous.map((item) => cartLineKey(item) === key ? updated : item)
-        : [...previous, updated];
+  function addItem(product, quantity = 1) {
+    setItems((prev) => {
+      const existing = prev.find((item) => item.productId === product.id);
+      if (existing) {
+        return prev.map((item) =>
+          item.productId === product.id
+            ? { ...item, quantity: item.quantity + quantity }
+            : item
+        );
+      }
+      return [
+        ...prev,
+        {
+          productId: product.id,
+          slug: product.slug,
+          name: product.name,
+          price: product.price,
+          primaryImage: product.primary_image ?? product.primaryImage ?? null,
+          quantity,
+        },
+      ];
     });
   }
 
-  function removeItem(key) {
-    setItems((previous) => previous.filter((item) => cartLineKey(item) !== String(key)));
+  function removeItem(productId) {
+    setItems((prev) => prev.filter((item) => item.productId !== productId));
   }
 
-  function updateQuantity(key, quantity) {
+  function updateQuantity(productId, quantity) {
     if (quantity <= 0) {
-      removeItem(key);
+      removeItem(productId);
       return;
     }
-    setItems((previous) => previous.map((item) =>
-      cartLineKey(item) === String(key)
-        ? { ...item, quantity: Math.min(quantity, item.maxStock ?? 999, 999) }
-        : item
-    ));
+    setItems((prev) =>
+      prev.map((item) =>
+        item.productId === productId ? { ...item, quantity } : item
+      )
+    );
   }
 
   function clearCart() {
@@ -99,7 +94,6 @@ export function CartProvider({ children }) {
 
   const value = {
     items,
-    hydrated,
     addItem,
     removeItem,
     updateQuantity,

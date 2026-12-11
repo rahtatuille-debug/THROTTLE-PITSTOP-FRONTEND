@@ -1,135 +1,313 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useCart } from "@/context/CartContext";
 import Link from "next/link";
-import { cartLineKey, useCart } from "@/context/CartContext";
-import { createOrder, getDeliveryZones } from "@/lib/api";
+import Image from "next/image";
+import { createOrder } from "@/lib/api";
 import { formatKES } from "@/lib/format";
-import { rememberOrder } from "@/lib/order-access";
 import PageHero from "@/components/PageHero";
+import ProductPlaceholder from "@/components/ProductPlaceholder";
+import { ArrowRight, WalletIcon } from "@/components/Icons";
 
-function Field({ label, id, children }) {
-  return <div><label className="field-label" htmlFor={id}>{label}</label>{children}</div>;
+const PAYMENT_OPTIONS = [
+  { value: "cod", label: "Cash on Delivery", detail: "Pay when your order arrives." },
+  { value: "mpesa", label: "M-Pesa", detail: "We'll follow up with payment details." },
+];
+
+function Step({ number, title, children }) {
+  return (
+    <fieldset className="border-t border-throttle-line pt-8">
+      <legend className="flex items-center gap-4 pr-4">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-throttle-ink font-display text-lg text-white">
+          {number}
+        </span>
+        <span className="font-display text-3xl tracking-wide text-throttle-ink">{title}</span>
+      </legend>
+      <div className="mt-6 space-y-5">{children}</div>
+    </fieldset>
+  );
 }
 
-function apiMessage(error) {
-  const body = error.body;
-  if (!body || typeof body !== "object") return "We couldn’t place your order. Please try again.";
-  const message = Object.values(body).flat(3).filter((item) => typeof item === "string").join(" ");
-  return message || "Review the items and delivery details, then try again.";
+// Loose Kenyan phone check - starts with 0 or +254, 7-13 digits total.
+// Not trying to be a full validator, just enough to catch obvious typos.
+function isLikelyKenyanPhone(value) {
+  return /^(\+254|0)\d{7,12}$/.test(value.replace(/\s/g, ""));
 }
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, subtotal, clearCart, hydrated } = useCart();
-  const [zones, setZones] = useState(null);
-  const [zoneCode, setZoneCode] = useState("");
-  const [zoneError, setZoneError] = useState(false);
-  const [error, setError] = useState("");
+  const { items, subtotal, clearCart } = useCart();
+
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [notes, setNotes] = useState("");
+
+  const [phoneError, setPhoneError] = useState("");
+  const [generalError, setGeneralError] = useState("");
+  const [itemErrors, setItemErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    getDeliveryZones().then((data) => {
-      if (!active) return;
-      setZones(data);
-      setZoneCode(data.find(({ code }) => code === "karen-pickup")?.code || data[0]?.code || "");
-    }).catch((requestError) => {
-      if (!active) return;
-      if (requestError.status === 404) setZones([]);
-      else setZoneError(true);
-    });
-    return () => { active = false; };
-  }, []);
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setGeneralError("");
+    setItemErrors({});
 
-  const selectedZone = zones?.find(({ code }) => code === zoneCode);
-  const fee = selectedZone ? Number(selectedZone.fee) : 0;
-
-  async function submit(event) {
-    event.preventDefault();
-    if (submitting) return;
-    const form = new FormData(event.currentTarget);
-    const phone = String(form.get("phone")).replace(/[ ()-]/g, "");
-    if (!/^(?:0|\+?254)[17][0-9]{8}$/.test(phone)) {
-      setError("Enter a Kenyan mobile number, such as 0712345678 or +254712345678.");
-      event.currentTarget.elements.phone.focus();
+    if (!isLikelyKenyanPhone(customerPhone)) {
+      setPhoneError("Enter a valid phone number, e.g. 0712345678 or +254712345678.");
       return;
     }
+    setPhoneError("");
 
-    setError("");
     setSubmitting(true);
     try {
       const order = await createOrder({
-        customer_name: form.get("name"),
-        customer_phone: phone,
-        delivery_address: form.get("address") || "",
-        payment_method: form.get("payment"),
-        notes: form.get("notes"),
-        ...(selectedZone && { delivery_zone: selectedZone.code }),
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        delivery_address: deliveryAddress,
+        payment_method: paymentMethod,
+        notes,
         items: items.map((item) => ({
           product_id: item.productId,
-          ...(item.variantId && { variant_id: item.variantId }),
           quantity: item.quantity,
         })),
       });
-      rememberOrder(order);
       clearCart();
       router.push(`/order-confirmation/${order.id}`);
-    } catch (requestError) {
-      setError(apiMessage(requestError));
+    } catch (err) {
+      // If the API identified which line item(s) are the problem (e.g.
+      // stock changed since it was added to the cart), surface that
+      // next to the offending item; otherwise show a general banner.
+      const body = err.body;
+      if (body && typeof body === "object" && !Array.isArray(body) && body.items) {
+        const errors = {};
+        body.items.forEach((itemError, index) => {
+          if (itemError && items[index]) {
+            errors[items[index].productId] =
+              typeof itemError === "string" ? itemError : JSON.stringify(itemError);
+          }
+        });
+        setItemErrors(errors);
+        if (Object.keys(errors).length === 0) {
+          setGeneralError("Some items in your cart are no longer available. Please review your cart and try again.");
+        }
+      } else {
+        setGeneralError(
+          "We couldn't place your order. Please check your details and try again."
+        );
+      }
+    } finally {
       setSubmitting(false);
     }
   }
 
+  if (items.length === 0) {
+    return (
+      <>
+        <PageHero eyebrow="Checkout" title="Your bag is" accent="empty." watermark="BAG" />
+        <section className="max-w-3xl mx-auto px-6 py-24 text-center">
+          <p className="font-body text-throttle-grey">
+            Add some gear before checking out.
+          </p>
+          <Link href="/shop" className="btn-primary mt-8">
+            Browse the shop <ArrowRight />
+          </Link>
+        </section>
+      </>
+    );
+  }
+
   return (
     <>
-      <PageHero title="Checkout" />
-      <section className="site-container section-space">
-        {!hydrated ? <p role="status">Loading your cart…</p> : !items.length ? (
-          <div><p>Your cart is empty.</p><Link href="/shop" className="text-link mt-3">Browse the shop</Link></div>
-        ) : (
-          <form onSubmit={submit} className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:gap-14">
-            <div className="space-y-8">
-              {error && <p role="alert" className="border border-transparent border-l-brand-orange bg-grey-900 text-white p-3 font-semibold">{error}</p>}
-              <fieldset className="space-y-4">
-                <legend className="heading mb-4 text-h3">Contact details</legend>
-                <Field label="Full name" id="name"><input id="name" name="name" autoComplete="name" maxLength={150} required className="field" /></Field>
-                <Field label="Mobile number" id="phone"><input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={20} required className="field" /></Field>
-              </fieldset>
-              <fieldset className="space-y-4 border-t border-grey-700 pt-5">
-                <legend className="heading pr-3 text-h3">Delivery or pickup</legend>
-                {zoneError ? <p role="alert" className="text-white border-l border-brand-orange">Delivery options could not load. Refresh this page and try again.</p> : zones === null ? (
-                  <p role="status">Loading delivery options…</p>
-                ) : zones.length > 0 && (
-                  <Field label="Delivery zone" id="zone">
-                    <select id="zone" className="field" value={zoneCode} onChange={(event) => setZoneCode(event.target.value)} required>
-                      {zones.map((zone) => <option key={zone.code} value={zone.code}>{zone.name} · {formatKES(zone.fee)}</option>)}
-                    </select>
-                  </Field>
-                )}
-                {(selectedZone?.requires_address || zones?.length === 0) && (
-                  <Field label="Delivery address" id="address"><textarea id="address" name="address" autoComplete="street-address" rows={3} maxLength={500} required className="field" /></Field>
-                )}
-                <Field label="Order notes (optional)" id="notes"><textarea id="notes" name="notes" rows={2} maxLength={1000} className="field" /></Field>
-              </fieldset>
-              <fieldset className="space-y-2 border-t border-grey-700 pt-5">
-                <legend className="heading pr-3 text-h3">Payment method</legend>
-                <label className="flex min-h-11 items-center gap-3"><input type="radio" name="payment" value="cod" defaultChecked /> Cash {selectedZone && !selectedZone.requires_address ? "on pickup" : "on delivery"}</label>
-                <label className="flex min-h-11 items-center gap-3"><input type="radio" name="payment" value="mpesa" /> M-Pesa (the shop will contact you)</label>
-              </fieldset>
+      <PageHero eyebrow="Secure checkout" title="Almost" accent="there." watermark="GO" />
+
+      <section className="max-w-7xl mx-auto px-6 py-16 md:py-20 grid grid-cols-1 gap-14 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          {generalError && (
+            <div className="border-l-4 border-red-500 bg-red-50 text-red-700 font-body text-sm px-5 py-4 mb-8">
+              {generalError}
             </div>
-            <aside className="self-start border border-grey-700 bg-grey-900 p-5 sm:p-7">
-              <h2 className="text-h3">Order summary</h2>
-              <ul className="mt-4 divide-y divide-grey-700">
-                {items.map((item) => <li key={cartLineKey(item)} className="flex justify-between gap-4 py-3 text-small"><span>{item.name}{item.options && ` · ${item.options}`} × {item.quantity}</span><span className="price shrink-0">{formatKES(item.price * item.quantity)}</span></li>)}
-              </ul>
-              <p className="flex justify-between gap-3 border-t border-grey-700 pt-3 text-small"><span>Delivery</span><span>{selectedZone ? formatKES(fee) : "Confirmed by the shop"}</span></p>
-              <p className="mt-3 flex justify-between gap-3 font-semibold"><span>Total</span><span className="price">{formatKES(subtotal + fee)}</span></p>
-              <button type="submit" disabled={submitting || zones === null || !items.length} className="btn-primary mt-5 w-full">{submitting ? "Placing order…" : "Place order"}</button>
-            </aside>
+          )}
+
+          <form id="checkout-form" onSubmit={handleSubmit} className="space-y-12">
+            <Step number="1" title="Your details">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label className="field-label" htmlFor="customerName">
+                    Full name
+                  </label>
+                  <input
+                    id="customerName"
+                    required
+                    autoComplete="name"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    className="field"
+                  />
+                </div>
+
+                <div>
+                  <label className="field-label" htmlFor="customerPhone">
+                    Phone number
+                  </label>
+                  <input
+                    id="customerPhone"
+                    required
+                    type="tel"
+                    autoComplete="tel"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="0712345678"
+                    className={`field ${phoneError ? "!border-red-500" : ""}`}
+                    aria-invalid={Boolean(phoneError)}
+                  />
+                  {phoneError && (
+                    <p className="font-body text-xs text-red-600 mt-2">{phoneError}</p>
+                  )}
+                </div>
+              </div>
+            </Step>
+
+            <Step number="2" title="Delivery">
+              <div>
+                <label className="field-label" htmlFor="deliveryAddress">
+                  Delivery address
+                </label>
+                <textarea
+                  id="deliveryAddress"
+                  required
+                  rows={3}
+                  autoComplete="street-address"
+                  value={deliveryAddress}
+                  onChange={(e) => setDeliveryAddress(e.target.value)}
+                  placeholder="Estate, street, building, and any landmarks"
+                  className="field resize-none"
+                />
+              </div>
+
+              <div>
+                <label className="field-label" htmlFor="notes">
+                  Notes <span className="text-throttle-grey normal-case tracking-normal font-normal">(optional)</span>
+                </label>
+                <textarea
+                  id="notes"
+                  rows={2}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Sizing questions, delivery times, gate codes..."
+                  className="field resize-none"
+                />
+              </div>
+            </Step>
+
+            <Step number="3" title="Payment">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {PAYMENT_OPTIONS.map((option) => {
+                  const selected = paymentMethod === option.value;
+                  return (
+                    <label
+                      key={option.value}
+                      className={`relative flex cursor-pointer items-start gap-4 border-2 p-5 transition-all duration-300 ${
+                        selected
+                          ? "border-throttle-orange bg-throttle-orange/5 shadow-[0_10px_30px_-15px_rgba(245,128,33,0.6)]"
+                          : "border-throttle-line hover:border-throttle-ink/30"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value={option.value}
+                        checked={selected}
+                        onChange={(e) => setPaymentMethod(e.target.value)}
+                        className="sr-only peer"
+                      />
+                      <span
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-throttle-orange/30 ${
+                          selected ? "border-throttle-orange" : "border-throttle-ink/25"
+                        }`}
+                      >
+                        <span className={`h-2.5 w-2.5 rounded-full bg-throttle-orange transition-transform duration-300 ${selected ? "scale-100" : "scale-0"}`} />
+                      </span>
+                      <span>
+                        <span className="block font-body font-semibold text-throttle-ink">{option.label}</span>
+                        <span className="block font-body text-xs text-throttle-grey mt-1">{option.detail}</span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </Step>
           </form>
-        )}
+        </div>
+
+        <aside className="lg:col-span-5">
+          <div className="lg:sticky lg:top-28 relative overflow-hidden bg-throttle-ink text-white grain">
+            <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-throttle-orange/25 blur-3xl" aria-hidden="true" />
+            <div className="relative z-10 p-8">
+              <p className="eyebrow">Order summary</p>
+              <ul className="mt-6 divide-y divide-white/10">
+                {items.map((item) => (
+                  <li key={item.productId} className="flex items-center gap-4 py-4">
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden bg-throttle-steel">
+                      {item.primaryImage ? (
+                        <Image src={item.primaryImage} alt={item.name} fill sizes="64px" className="object-cover" />
+                      ) : (
+                        <ProductPlaceholder label={item.name.split(" ")[0]} size="sm" />
+                      )}
+                      <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center bg-throttle-orange px-1 font-body text-[10px] font-bold">
+                        {item.quantity}
+                      </span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-body text-sm text-white leading-snug">{item.name}</p>
+                      {itemErrors[item.productId] && (
+                        <p className="font-body text-xs text-red-400 mt-1">{itemErrors[item.productId]}</p>
+                      )}
+                    </div>
+                    <p className="font-body text-sm font-semibold text-white whitespace-nowrap">
+                      {formatKES(item.price * item.quantity)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-4 space-y-2 border-t border-white/10 pt-6 font-body text-sm">
+                <div className="flex justify-between text-white/60">
+                  <span>Subtotal</span>
+                  <span>{formatKES(subtotal)}</span>
+                </div>
+                <div className="flex justify-between text-white/60">
+                  <span>Delivery</span>
+                  <span>Confirmed by phone</span>
+                </div>
+              </div>
+
+              <div className="mt-6 flex items-end justify-between border-t border-white/10 pt-6">
+                <span className="font-body text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">Total</span>
+                <span className="font-display text-5xl tracking-wide leading-none">{formatKES(subtotal)}</span>
+              </div>
+
+              <button
+                type="submit"
+                form="checkout-form"
+                disabled={submitting}
+                className="btn-primary w-full mt-8"
+              >
+                {submitting ? "Placing order..." : (
+                  <>
+                    Place order <ArrowRight />
+                  </>
+                )}
+              </button>
+              <p className="mt-4 flex items-center justify-center gap-2 font-body text-xs text-white/45">
+                <WalletIcon className="w-4 h-4" /> No card needed. M-Pesa or cash.
+              </p>
+            </div>
+          </div>
+        </aside>
       </section>
     </>
   );

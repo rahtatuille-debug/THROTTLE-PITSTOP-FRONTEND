@@ -1,27 +1,75 @@
-import Image from "next/image";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
-import { ArrowRight } from "@/components/Icons";
+import { ArrowUpRight } from "@/components/Icons";
 
-export default function CategoryGrid({ categories }) {
+// Slugs match the backend's slugify(category.name).
+const CATEGORIES = [
+  { name: "Helmets", slug: "helmets", blurb: "Full-face, modular & open-face lids" },
+  { name: "Jackets", slug: "jackets", blurb: "Armoured, abrasion-resistant" },
+  { name: "Gloves", slug: "gloves", blurb: "Grip and knuckle protection" },
+  { name: "Boots", slug: "boots", blurb: "Ankle support, all weather" },
+  { name: "Spare Parts", slug: "spare-parts", blurb: "Chains, sprockets & more" },
+];
+
+export default function CategoryGrid() {
   return (
-    <section className="site-container section-space" aria-labelledby="category-heading">
-      <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-x-5 gap-y-2 sm:mb-9">
-        <h2 id="category-heading" className="text-h2">Shop by category</h2>
-        <Link className="text-link text-small" href="/shop">All gear <ArrowRight /></Link>
+    <section className="max-w-7xl mx-auto px-6 pt-32 pb-24">
+      <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between mb-14">
+        <div>
+          <p className="eyebrow">Shop by category</p>
+          <h2 className="display-lg mt-4 text-throttle-ink">
+            Kit up <span className="text-throttle-orange">head to toe.</span>
+          </h2>
+        </div>
+        <p className="font-body text-throttle-grey max-w-sm leading-relaxed">
+          From the lid on your head to the chain on your bike. Pick a category
+          and see what&apos;s on the shelf today.
+        </p>
       </Reveal>
-      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-5">
-        {categories.map(({ name, slug, image }, index) => (
-          <Link
-            key={name}
-            href={`/shop?category__slug=${encodeURIComponent(slug)}`}
-            className={`group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden bg-grey-900 ${index === 4 ? "col-span-2 aspect-[2.05] lg:col-span-1 lg:aspect-[4/5]" : ""}`}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {CATEGORIES.map((cat, i) => (
+          <Reveal
+            key={cat.slug}
+            delay={i * 90}
+            className={i === 0 ? "sm:col-span-2 lg:row-span-2" : ""}
           >
-            {image && <Image src={image} alt="" fill sizes={index === 4 ? "(min-width: 1024px) 20vw, 100vw" : "(min-width: 1024px) 20vw, 50vw"} className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />}
-            <span className="relative mr-auto flex min-h-11 items-center gap-2 bg-brand-black px-3 text-small font-semibold text-brand-orange sm:px-4">
-              {name}<ArrowRight className="h-4 w-4" />
-            </span>
-          </Link>
+            <Link
+              href={`/shop?category=${cat.slug}`}
+              className={`group relative flex h-full flex-col justify-between overflow-hidden bg-throttle-ink p-8 text-white isolate ${
+                i === 0 ? "min-h-[22rem] lg:min-h-[34rem]" : "min-h-[16rem]"
+              }`}
+            >
+              {/* Orange fill that rises on hover */}
+              <span className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-throttle-orange transition-transform duration-500 ease-[cubic-bezier(0.7,0,0.2,1)] group-hover:scale-y-100" aria-hidden="true" />
+              <span className="absolute inset-0 -z-20 grid-lines opacity-50" aria-hidden="true" />
+
+              <span
+                className={`pointer-events-none absolute -right-4 -bottom-8 select-none font-display leading-none text-outline text-white/10 transition-all duration-500 group-hover:text-white/30 group-hover:-translate-y-2 ${
+                  i === 0 ? "text-[14rem] lg:text-[20rem]" : "text-[9rem]"
+                }`}
+                aria-hidden="true"
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+
+              <div className="flex items-start justify-between">
+                <span className="font-body text-xs font-semibold uppercase tracking-mega text-throttle-orange transition-colors group-hover:text-throttle-ink">
+                  {String(i + 1).padStart(2, "0")} / {String(CATEGORIES.length).padStart(2, "0")}
+                </span>
+                <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 transition-all duration-500 group-hover:rotate-45 group-hover:border-throttle-ink group-hover:bg-throttle-ink">
+                  <ArrowUpRight className="w-5 h-5" />
+                </span>
+              </div>
+
+              <div className="relative">
+                <h3 className={`font-display tracking-wide leading-none ${i === 0 ? "text-7xl lg:text-8xl" : "text-5xl"}`}>
+                  {cat.name}
+                </h3>
+                <p className="font-body text-sm text-white/60 mt-3 transition-colors group-hover:text-white/90">{cat.blurb}</p>
+              </div>
+            </Link>
+          </Reveal>
         ))}
       </div>
     </section>

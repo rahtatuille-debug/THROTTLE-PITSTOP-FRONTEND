@@ -1,14 +1,14 @@
 # Throttle Pitstop — Frontend
 
 Next.js (App Router) + Tailwind storefront for Throttle Pitstop
-(Anwar Centre, Karen). Covers **Phase 0–3** of the build plan: site
+(Anwar Center, Karen). Covers **Phase 0–3** of the build plan: site
 shell, branding, the product catalog (shop grid + product detail), and
 cart + guest checkout, reading from the Django backend API.
 
 ## Stack
 - Next.js 14 (App Router, JavaScript)
 - Tailwind CSS
-- Fonts: Archivo with variable width and weight, via next/font/google
+- Fonts: Bebas Neue (display) + Inter (body), via next/font/google
 
 ## Quick start
 
@@ -34,21 +34,37 @@ python manage.py seed_catalog
 - `/` — Home, with hero, category strip, featured products
 - `/shop` — Full catalog grid with category filter sidebar
 - `/shop/[slug]` — Product detail page
-- `/cart` — Cart with quantity editing and a link to checkout
 - `/checkout` — Guest checkout (name, phone, delivery address, payment method)
 - `/order-confirmation/[id]` — Order summary after checkout
 - `/contact` — Phone numbers, opening hours, location
 - `/about`, `/services` — Placeholder pages (real content is Phase 7)
 
-## Storefront configuration
+## Design notes
 
-- Colours, type sizes, and layout widths live in `tailwind.config.js`.
-- Store contact details and links live in `src/lib/shop.js`.
-- Home hero copy lives in `src/lib/hero.js`. The six hero images and other assets to replace are listed in [docs/REPLACE-ME.md](docs/REPLACE-ME.md).
-- Configure the Django API URL, including its `/api` suffix, with `NEXT_PUBLIC_API_URL`. The existing `NEXT_PUBLIC_API_BASE_URL` also works. Server requests go directly to the API. Browser requests use the same-origin `/store-api/` rewrite configured in Next.js.
-- Order confirmation uses the token issued at checkout. The token is kept in the browser session and sent in `X-Order-Token`.
+- **Palette:** white, black and orange only. Colours and fonts are Tailwind
+  tokens in `tailwind.config.js` (`throttle.orange`, `throttle.ink`, etc.).
+  Change brand colours there, not by hunting for hex codes in components.
+- **Type:** Bebas Neue for headlines (`.display-xl/lg/md`), Inter for body.
+  Both are loaded by `next/font` in `app/layout.js`; don't redefine
+  `--font-display`/`--font-body` in CSS or the fonts silently fall back.
+- **Shared styles** live in `app/globals.css`: buttons (`.btn-primary`,
+  `.btn-dark`, `.btn-ghost-light`, `.btn-ghost-dark`), `.eyebrow` labels,
+  `.field` inputs, `.text-outline` type, and textures (`.grain`,
+  `.grid-lines`, `.stripes`).
+- **Every page opens on a dark banner** (`components/PageHero.js`) because
+  the header is transparent at the top of the page and turns white on scroll.
+- **Motion:** scroll-in animations use `components/Reveal.js`; the home hero's
+  rev counter is `components/home/RevGauge.js`. All motion is switched off
+  for visitors with "reduce motion" enabled.
+- **Logo:** `public/logo-mark.png` is the transparent version used on the
+  site. Favicons are `app/icon.png` and `app/apple-icon.png`.
+- Shop hours, phone numbers and location live in `src/lib/shop.js`, and
+  every page reads them from there.
+- `src/lib/api.js` is the only place that talks to the backend. Add
+  new endpoints there, not with raw `fetch()` calls scattered in pages.
 
 ## What's not built yet
 
 Real M-Pesa payment is Phase 4–5 — checkout records the chosen
-payment method, but doesn't take payment online yet.
+payment method, but doesn't take payment online yet. See
+`throttle-pitstop-build-plan.md`.
