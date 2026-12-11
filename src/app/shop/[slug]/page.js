@@ -64,7 +64,7 @@ export default async function ProductPage({ params }) {
                 alt={primaryImage.alt_text || product.name}
                 fill
                 sizes="(min-width: 1024px) 58vw, 100vw"
-                className="object-cover"
+                className="object-contain object-center"
                 priority
               />
             ) : (

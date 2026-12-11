@@ -14,10 +14,10 @@ export default function ProductCard({ product }) {
             alt={product.name}
             fill
             sizes="(min-width: 1024px) 25vw, 50vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+            className="object-contain object-center p-3"
           />
         ) : (
-          <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-110">
+          <div className="absolute inset-0">
             <ProductPlaceholder label={product.category?.name} />
           </div>
         )}
