@@ -43,12 +43,12 @@ export default function ProductCard({ product }) {
         )}
       </div>
 
-      <div className="pt-4 flex flex-col gap-2 sm:pt-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+      <div className="pt-4 flex flex-wrap flex-col gap-2 sm:pt-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <h3 className="font-body text-sm sm:text-base font-semibold text-throttle-ink leading-snug transition-colors group-hover:text-throttle-orange">
           {product.name}
         </h3>
         <p className="font-display text-2xl tracking-wide text-throttle-ink whitespace-nowrap leading-none pt-0.5">
-          {product.catalogue_only ? "Enquire" : formatKES(product.price)}
+          {product.price == null ? "Enquire" : formatKES(product.price)}
         </p>
       </div>
     </Link>

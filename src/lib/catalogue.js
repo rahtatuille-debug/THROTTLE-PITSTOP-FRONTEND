@@ -15,22 +15,37 @@ const products = catalogue.products.map((entry) => ({
 }));
 
 export async function getProducts(params = {}) {
-  const category = params.category__slug;
-  const local = !category || category === helmets.slug ? products : [];
-  let remote;
-  try {
-    remote = await getApiProducts(params);
-  } catch (error) {
-    if (!local.length) throw error;
-    remote = { results: [], count: 0 };
+  const limit = Number(params.page_size) || 100;
+  const remote = await getApiProducts({ ...params, page_size: limit });
+  if (remote.managed_catalogue) {
+    const results = [...remote.results];
+    let page = 1;
+    let next = remote.next;
+    while (!params.page_size && next) {
+      const batch = await getApiProducts({ ...params, page_size: limit, page: ++page });
+      results.push(...batch.results);
+      next = batch.next;
+    }
+    return { ...remote, results, next };
   }
-  const results = [...local, ...(remote.results || [])];
-  const limit = Number(params.page_size);
-  return { ...remote, count: local.length + (remote.count ?? remote.results?.length ?? 0), results: limit > 0 ? results.slice(0, limit) : results };
+
+  // Compatibility with the previous API during the rolling deployment.
+  const local = !params.category__slug || params.category__slug === helmets.slug ? products : [];
+  const results = [...local, ...remote.results];
+  return { ...remote, results: params.page_size ? results.slice(0, limit) : results };
 }
 
 export async function getProduct(slug) {
-  return products.find((product) => product.slug === slug) || getApiProduct(slug);
+  try {
+    const { helmet, ...product } = await getApiProduct(slug);
+    return { ...helmet, ...product };
+  } catch (error) {
+    const legacy = products.find((product) => product.slug === slug);
+    if (error.status !== 404 || !legacy) throw error;
+    const api = await getApiProducts({ page_size: 1 });
+    if (api.managed_catalogue) throw error;
+    return legacy;
+  }
 }
 
 export async function getCategories() {

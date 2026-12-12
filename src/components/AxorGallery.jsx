@@ -39,7 +39,7 @@ export default function AxorGallery({ name, colourways }) {
       </fieldset>
       <p className="mt-5 font-body text-sm" aria-live="polite"><strong>{colour.name}</strong> — Axor-listed sizes: {colour.sizes.join(", ")}</p>
       <a href={phoneHref(SHOP_PHONES[0])} className="btn-primary mt-6">Enquire about this helmet</a>
-      <p className="mt-3 font-body text-sm text-throttle-grey">Call for pricing and help choosing your size and colourway.</p>
+      <p className="mt-3 font-body text-sm text-throttle-grey">Call to confirm your size and colourway.</p>
     </div>
   );
 }

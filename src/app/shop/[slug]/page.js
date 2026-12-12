@@ -57,7 +57,7 @@ export default async function ProductPage({ params }) {
 
       <section className="max-w-7xl mx-auto px-6 py-14 md:py-20 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7 animate-fade-up">
-          {product.catalogue_only ? <AxorGallery name={product.name} colourways={product.colourways} /> : <div className="relative aspect-square overflow-hidden bg-throttle-cream">
+          {product.colourways?.length ? <AxorGallery name={product.name} colourways={product.colourways} /> : <div className="relative aspect-square overflow-hidden bg-throttle-cream">
             {primaryImage ? (
               <Image
                 src={primaryImage.image}
@@ -78,7 +78,7 @@ export default async function ProductPage({ params }) {
           <h1 className="display-md mt-4 text-throttle-ink">{product.name}</h1>
 
           <div className="mt-6 flex items-center gap-4">
-            <p className="font-display text-5xl tracking-wide text-throttle-orange leading-none">{product.catalogue_only ? "Enquire for price" : formatKES(product.price)}</p>
+            <p className="font-display text-5xl tracking-wide text-throttle-orange leading-none">{product.price == null ? "Enquire for price" : formatKES(product.price)}</p>
             {product.catalogue_only ? null : product.in_stock ? (
               <span className="rounded-full bg-green-50 px-3 py-1 font-body text-[11px] font-semibold uppercase tracking-[0.14em] text-green-700">
                 In stock
@@ -95,7 +95,9 @@ export default async function ProductPage({ params }) {
           </p>
 
           {!product.catalogue_only && <AddToCartButton product={product} />}
-          {product.catalogue_only && <AxorSpecifications product={product} />}
+          {product.colourways?.length ? <AxorSpecifications product={product} /> : product.catalogue_only && (
+            <a className="btn-primary mt-6" href={phoneHref(SHOP_PHONES[0])}>Call to enquire</a>
+          )}
 
           <ul className="mt-10 space-y-4 border-t border-throttle-line pt-8">
             {PERKS.map(({ icon: Icon, text }) => (
