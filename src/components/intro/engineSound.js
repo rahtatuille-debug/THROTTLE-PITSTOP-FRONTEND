@@ -7,7 +7,8 @@
 // rpm. If the file can't be fetched or decoded, a synthesised loop of engine
 // firing pulses is used instead, so the intro is never silent by accident.
 
-const STORAGE_KEY = "throttle-sound";
+import { getSoundSetting, setSoundOn } from "@/lib/sound";
+
 const IDLE_RPM = 1100;
 const MAX_RPM = 12000;
 const SAMPLE_URL = "/sounds/engine-loop.wav";
@@ -36,19 +37,14 @@ function decode(ctx, bytes) {
   });
 }
 
-// Shared with any later feature that makes sound (e.g. Night-ride mode).
+// The intro plays the engine unless the visitor has switched sound off; the
+// choice is shared with the rest of the site (lib/sound.js).
 export function isSoundMuted() {
-  try {
-    return localStorage.getItem(STORAGE_KEY) === "off";
-  } catch {
-    return false;
-  }
+  return getSoundSetting() === "off";
 }
 
 export function setSoundMuted(muted) {
-  try {
-    localStorage.setItem(STORAGE_KEY, muted ? "off" : "on");
-  } catch {}
+  setSoundOn(!muted);
 }
 
 // Small seeded random generator so the loop sounds the same every visit.
