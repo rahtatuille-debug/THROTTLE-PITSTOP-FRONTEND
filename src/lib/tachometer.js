@@ -11,23 +11,26 @@ const SWEEP = 240;
 
 export const TICKS = Array.from({ length: MAX_RPM * 4 + 1 }, (_, i) => i / 4);
 
-export function angleFor(value) {
-  return START + (value / MAX_RPM) * SWEEP;
+// A dial with its own start angle and sweep (the hero uses the defaults; the
+// intro's wider dial uses 270 degrees).
+export function makeGauge({ start = START, sweep = SWEEP, max = MAX_RPM } = {}) {
+  const angleFor = (value) => start + (value / max) * sweep;
+  const point = (angleDeg, radius) => {
+    const rad = (angleDeg * Math.PI) / 180;
+    return [CX + radius * Math.sin(rad), CY - radius * Math.cos(rad)];
+  };
+  const arc = (fromValue, toValue, radius) => {
+    const a1 = angleFor(fromValue);
+    const a2 = angleFor(toValue);
+    const [x1, y1] = point(a1, radius);
+    const [x2, y2] = point(a2, radius);
+    const largeArc = a2 - a1 > 180 ? 1 : 0;
+    return `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2}`;
+  };
+  return { angleFor, point, arc };
 }
 
-export function point(angleDeg, radius) {
-  const rad = (angleDeg * Math.PI) / 180;
-  return [CX + radius * Math.sin(rad), CY - radius * Math.cos(rad)];
-}
-
-export function arc(fromValue, toValue, radius) {
-  const a1 = angleFor(fromValue);
-  const a2 = angleFor(toValue);
-  const [x1, y1] = point(a1, radius);
-  const [x2, y2] = point(a2, radius);
-  const largeArc = a2 - a1 > 180 ? 1 : 0;
-  return `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2}`;
-}
+export const { angleFor, point, arc } = makeGauge();
 
 export function tickStyle(value) {
   const major = Number.isInteger(value);
