@@ -40,7 +40,9 @@ not a localhost address.
 
 ## What's here
 
-- `/` — Home, with hero, category strip, featured products
+- `/` — Home: full-screen video hero, the "scroll is the throttle" sequence,
+  the New drop banner, category strip, featured products
+- `/launch/[slug]` — Product launch pages, built in Django admin (Launches)
 - `/shop` — Full catalog grid with category filter sidebar
 - `/shop/[slug]` — Product detail page
 - `/checkout` — Guest checkout (name, phone, delivery address, payment method)
@@ -62,15 +64,90 @@ not a localhost address.
   `.grid-lines`, `.stripes`).
 - **Every page opens on a dark banner** (`components/PageHero.js`) because
   the header is transparent at the top of the page and turns white on scroll.
-- **Motion:** scroll-in animations use `components/Reveal.js`; the home hero's
-  rev counter is `components/home/RevGauge.js`. All motion is switched off
-  for visitors with "reduce motion" enabled.
+- **Motion:** scroll-in animations use `components/Reveal.js`; the scroll
+  sequence's gauge is `components/home/RevGauge.js`. All motion is switched off
+  for visitors with "reduce motion" enabled: no video, scrubbing, parallax or
+  grain, and the sequence shows its key frame and all its text instead.
+- **Night layer:** add `.night` to any section for the after-dark look
+  (near-black with a blue-grey haze). Helpers in `globals.css`: `.bloom` /
+  `.bloom-orange` (glow on headings), `.glow-orange` / `.glow-cool`,
+  `.glow-edge` (a lit hairline on top), `.card-night` (glossy dark card with a
+  light sweep on hover; `ProductCard tone="night"` uses it) and
+  `components/LightStreaks.js` as a divider. The header turns to dark glass
+  over `.night` sections by itself. Keep body text at `text-white/65` or
+  brighter on these for WCAG AA.
+- **Buttons:** `.btn-primary` uses ink text on orange: white on the brand
+  orange is 2.6:1, below the WCAG AA minimum.
+- **Sound** is off until the visitor turns it on. The choice is shared by the
+  intro, the hero and the scroll sequence through `src/lib/sound.js`.
 - **Logo:** `public/logo-mark.png` is the transparent version used on the
   site. Favicons are `app/icon.png` and `app/apple-icon.png`.
 - Shop hours, phone numbers and location live in `src/lib/shop.js`, and
   every page reads them from there.
 - `src/lib/api.js` is the only place that talks to the backend. Add
   new endpoints there, not with raw `fetch()` calls scattered in pages.
+
+## Footage
+
+The shop doesn't need to film anything new: every video slot works with any
+clip staff drop in, and falls back to a still if the video can't play. Paths
+are in `src/lib/media.js`; the scripts below write to those paths, so after
+running one, commit the new files and redeploy. Both scripts need `ffmpeg`.
+
+### Home hero loop
+
+```bash
+scripts/make-hero.sh path/to/clip.mp4 [start-seconds] [length=12] [poster-seconds=1]
+```
+
+Writes `public/media/hero/`: `hero-1080.mp4` + `.webm` (desktop),
+`hero-720.mp4` + `.webm` (phones) and `hero-poster.jpg`. Use a steady,
+mostly dark 10–15 s shot that loops well; the headline sits on the left and
+bottom third, so keep the subject right of centre. Aim for under 6 MB at
+1080p (check with `ls -lh public/media/hero`).
+
+### Scroll is the throttle
+
+```bash
+scripts/make-frames.sh path/to/clip.mp4 [frames=150] [focus=0.5]
+```
+
+Turns 4–8 s of footage into 120–180 WebP frames at two sizes
+(`public/media/sequence/lg` 1280×720 for desktops, `sm` 720×1280 for phones)
+plus `manifest.json`. `focus` (0–1) is where the phone crop sits across the
+frame. A slow push-in, a pan round the bike or lights switching on work best;
+the clip should end on the close-up the last text beat is about. Frames load
+coarse to fine when the visitor nears the section, and only phone-sized frames
+load on phones. Keep the `lg` folder under about 6 MB.
+
+### Slots and sizes
+
+| Slot | Where it's set | Recommended |
+| --- | --- | --- |
+| Home hero video | `make-hero.sh` | Landscape source, 1920×1080 or larger, 10–15 s, 24–60 fps |
+| Home hero poster | `make-hero.sh` (taken from the clip) | 1920×1080 JPEG, ~200 KB |
+| Scroll sequence | `make-frames.sh` | Landscape source, 1920×1080+, 4–8 s, steady camera |
+| Launch opening video | Admin → Launches → hero video (or link) | MP4 (H.264), 1920×1080, 8–15 s, under 8 MB, no important audio |
+| Launch opening image | Admin → Launches → hero image (or link) | 2400×1350 JPEG/WebP, dark, subject right of centre. Also the still behind the video, and the New drop banner image |
+| Detail close-up chapter | Admin → chapter image | 2400×1600 or larger: it slowly zooms to 135% |
+| "The problem it solves" / "Text and image" chapters | Admin → chapter image | 1600×2000 (4:5) for the problem, 1600×1200 (4:3) for text and image |
+| Before / after slider | Admin → chapter image + "after" image | Two photos, same framing, 2000×1500 (4:3) |
+| Fitted on real bikes | Admin → Launches → fitted photos | 1200×1500 (4:5) each, 3–8 photos |
+
+Uploads only stay on a server with persistent media storage. Until the backend
+has one (see its README), paste a link to an image or video hosted elsewhere
+into the "or paste a link" field next to each upload.
+
+## Launch pages
+
+A launch page (`/launch/<slug>`) is built entirely in Django admin under
+**Launches**: pick the product, write the headline and one line, add the
+opening video/image, then chapters in order (problem, detail close-up,
+spec numbers, before/after, fitted on real bikes, story), spec numbers and
+fitted photos. Tick *published* to put it live. Price, stock and Add to bag
+come from the product, so they're never typed twice. A chapter whose photos
+are missing is skipped rather than shown empty. The newest published launch
+is shown as the New drop banner on the home page.
 
 ## What's not built yet
 
