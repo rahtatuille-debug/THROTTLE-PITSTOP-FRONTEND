@@ -139,7 +139,8 @@ export default function RevIntro() {
     // Keep keyboard and screen-reader focus inside the intro while it's up.
     const inerted = [...overlay.parentElement.children].filter((el) => el !== overlay && !el.inert && el.tagName !== "SCRIPT");
     inerted.forEach((el) => { el.inert = true; });
-    buttonRef.current?.focus({ preventScroll: true });
+    // focusVisible: false keeps the outline for keyboard navigation only.
+    buttonRef.current?.focus({ preventScroll: true, focusVisible: false });
 
     let held = false;
     let autoFill = null; // single-tap fill (reduced motion, screen readers)
@@ -467,7 +468,7 @@ export default function RevIntro() {
     <div
       ref={overlayRef}
       className="loading-screen rev-intro fixed inset-0 z-[100] overflow-hidden text-white"
-      style={{ background: "radial-gradient(ellipse at 50% 45%, #0f2d38 0%, #071419 45%, #030709 100%)" }}
+      style={{ background: "radial-gradient(ellipse at 50% 45%, #1c1612 0%, #0f0d0b 45%, #0A0A0A 100%)" }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="rev-intro-title"
@@ -481,19 +482,19 @@ export default function RevIntro() {
 
         <div ref={gaugeRef} className="relative aspect-square w-[min(84vw,54vh,460px)]">
           <div
-            className="pointer-events-none absolute inset-[10%] rounded-full bg-[#1fb8e0]/15 blur-[60px]"
+            className="pointer-events-none absolute inset-[10%] rounded-full bg-throttle-orange/10 blur-[60px]"
             aria-hidden="true"
           />
           <div
             ref={glowRef}
-            className="pointer-events-none absolute inset-[8%] rounded-full bg-[#ff3b1f]/40 blur-[70px]"
+            className="pointer-events-none absolute inset-[8%] rounded-full bg-throttle-loading-orange/45 blur-[70px]"
             style={{ opacity: 0, willChange: "opacity" }}
             aria-hidden="true"
           />
           <button
             ref={buttonRef}
             type="button"
-            className="rev-intro-gauge relative block h-full w-full rounded-full focus:outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-[6px] focus-visible:outline-[#6FE8FF]/40"
+            className="rev-intro-gauge relative block h-full w-full rounded-full focus:outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-[6px] focus-visible:outline-throttle-orange/60"
             aria-label="Hold to rev"
             aria-describedby="rev-intro-help"
             onClick={() => controls.current.activate?.()}
@@ -511,13 +512,13 @@ export default function RevIntro() {
               style={{
                 opacity: 0.4,
                 transform: "translate(-50%, -50%) scale(0.8)",
-                background: "radial-gradient(circle, rgba(255,235,240,0.9) 0%, rgba(255,70,90,0.45) 18%, rgba(255,50,70,0.12) 42%, transparent 70%)",
+                background: "radial-gradient(circle, rgba(255,240,225,0.9) 0%, rgba(255,128,33,0.45) 18%, rgba(255,102,0,0.12) 42%, transparent 70%)",
                 willChange: "transform, opacity",
               }}
               aria-hidden="true"
             />
             <span className="pointer-events-none absolute left-1/2 top-[58%] -translate-x-1/2 text-center" aria-hidden="true">
-              <span ref={rpmRef} className="block font-display text-[clamp(1.6rem,6.5vmin,2.75rem)] leading-none tabular-nums tracking-wide text-[#E6FCFF]">
+              <span ref={rpmRef} className="block font-display text-[clamp(1.6rem,6.5vmin,2.75rem)] leading-none tabular-nums tracking-wide text-white">
                 1,100
               </span>
             </span>
@@ -530,7 +531,7 @@ export default function RevIntro() {
                 style={{ opacity: 0, willChange: "transform, opacity" }}
                 aria-hidden="true"
               >
-                <polygon points={BLADE} fill="#FF2E4A" />
+                <polygon points={BLADE} fill="#FF6600" />
               </svg>
             ))}
             <svg
@@ -542,23 +543,23 @@ export default function RevIntro() {
             >
               <defs>
                 <linearGradient id="intro-needle" x1="0" x2="1" y1="0" y2="0">
-                  <stop offset="0%" stopColor="#C8102E" />
-                  <stop offset="50%" stopColor="#FF3B3B" />
-                  <stop offset="50%" stopColor="#E01E37" />
-                  <stop offset="100%" stopColor="#9E0C22" />
+                  <stop offset="0%" stopColor="#D9650A" />
+                  <stop offset="50%" stopColor="#FF8A2B" />
+                  <stop offset="50%" stopColor="#F27014" />
+                  <stop offset="100%" stopColor="#B35208" />
                 </linearGradient>
               </defs>
-              <polygon points={BLADE} fill="#FF2E4A" opacity="0.22" stroke="#FF2E4A" strokeWidth="5" strokeLinejoin="round" />
+              <polygon points={BLADE} fill="#FF6600" opacity="0.22" stroke="#FF6600" strokeWidth="5" strokeLinejoin="round" />
               <polygon points={BLADE} fill="url(#intro-needle)" />
-              <line x1={CX} y1={CY - 20} x2={CX} y2={CY - 168} stroke="#FFD9DF" strokeWidth="0.8" />
+              <line x1={CX} y1={CY - 20} x2={CX} y2={CY - 168} stroke="#FFE2C8" strokeWidth="0.8" />
             </svg>
             <svg viewBox="0 0 400 400" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
               <defs>
                 <radialGradient id="intro-cap" cx="38%" cy="32%" r="75%">
                   <stop offset="0%" stopColor="#FFFFFF" />
-                  <stop offset="35%" stopColor="#B9C9CE" />
-                  <stop offset="70%" stopColor="#4A5B60" />
-                  <stop offset="100%" stopColor="#141D20" />
+                  <stop offset="35%" stopColor="#C4C4C4" />
+                  <stop offset="70%" stopColor="#555555" />
+                  <stop offset="100%" stopColor="#1A1A1A" />
                 </radialGradient>
                 <linearGradient id="intro-glass" x1="0" y1="0" x2="0.7" y2="1">
                   <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.16" />
@@ -569,9 +570,9 @@ export default function RevIntro() {
                   <circle cx={CX + 70} cy={CY + 135} r="250" fill="black" />
                 </mask>
               </defs>
-              <circle cx={CX} cy={CY} r="19" fill="url(#intro-cap)" stroke="#05090B" strokeWidth="1.5" />
+              <circle cx={CX} cy={CY} r="19" fill="url(#intro-cap)" stroke="#050505" strokeWidth="1.5" />
               <circle cx={CX} cy={CY} r="19" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="0.6" />
-              <circle cx={CX} cy={CY} r="5.5" fill="#05090B" />
+              <circle cx={CX} cy={CY} r="5.5" fill="#F58021" />
               {/* Glass: a hard-edged highlight across the top-left of the face */}
               <circle cx={CX} cy={CY} r="184" fill="url(#intro-glass)" mask="url(#intro-glass-mask)" />
             </svg>
