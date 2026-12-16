@@ -22,7 +22,8 @@ const TOP_RPM = 12000;
 // Motion-blur ghosts that trail the needle while it moves: [lag s, opacity].
 const GHOSTS = [[0.012, 0.42], [0.024, 0.3], [0.038, 0.2], [0.054, 0.13], [0.072, 0.08]];
 const DEG_PER_RPM = 270 / 12000;
-const TILT = "perspective(1100px) rotateX(16deg) rotateY(-14deg)";
+// A pointed blade with a short counterweight behind the pivot.
+const BLADE = `${CX - 3},${CY + 32} ${CX + 3},${CY + 32} ${CX + 4.5},${CY} ${CX + 1.3},${CY - 150} ${CX},${CY - 176} ${CX - 1.3},${CY - 150} ${CX - 4.5},${CY}`;
 
 // [top %, delay ms, thickness px] for the launch light streaks.
 const STREAKS = [
@@ -479,102 +480,102 @@ export default function RevIntro() {
         <h2 id="rev-intro-title" className="sr-only">Rev to enter Throttle Pitstop</h2>
 
         <div ref={gaugeRef} className="relative aspect-square w-[min(84vw,54vh,460px)]">
-          <div className="relative h-full w-full" style={{ transform: TILT }}>
-            <div
-              className="pointer-events-none absolute inset-[4%] rounded-full bg-[#1fb8e0]/25 blur-[60px]"
+          <div
+            className="pointer-events-none absolute inset-[10%] rounded-full bg-[#1fb8e0]/15 blur-[60px]"
+            aria-hidden="true"
+          />
+          <div
+            ref={glowRef}
+            className="pointer-events-none absolute inset-[8%] rounded-full bg-[#ff3b1f]/40 blur-[70px]"
+            style={{ opacity: 0, willChange: "opacity" }}
+            aria-hidden="true"
+          />
+          <button
+            ref={buttonRef}
+            type="button"
+            className="rev-intro-gauge relative block h-full w-full rounded-full focus:outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-[6px] focus-visible:outline-[#6FE8FF]/40"
+            aria-label="Hold to rev"
+            aria-describedby="rev-intro-help"
+            onClick={() => controls.current.activate?.()}
+          >
+            <IntroDial className="h-full w-full" style={{ willChange: "transform" }} aria-hidden="true" />
+            <IntroDialLit
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              aria-hidden="true"
+              tickRef={(i) => (el) => { ticks.current[i] = el; }}
+              redlineRef={redlineRef}
+            />
+            <span
+              ref={flareRef}
+              className="pointer-events-none absolute left-1/2 top-1/2 h-[30%] w-[30%] rounded-full mix-blend-screen"
+              style={{
+                opacity: 0.4,
+                transform: "translate(-50%, -50%) scale(0.8)",
+                background: "radial-gradient(circle, rgba(255,235,240,0.9) 0%, rgba(255,70,90,0.45) 18%, rgba(255,50,70,0.12) 42%, transparent 70%)",
+                willChange: "transform, opacity",
+              }}
               aria-hidden="true"
             />
-            <div
-              ref={glowRef}
-              className="pointer-events-none absolute inset-[6%] rounded-full bg-[#ff3b1f]/45 blur-[70px]"
-              style={{ opacity: 0, willChange: "opacity" }}
-              aria-hidden="true"
-            />
-            <button
-              ref={buttonRef}
-              type="button"
-              className="rev-intro-gauge relative block h-full w-full rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5FE3FF] focus-visible:ring-offset-8 focus-visible:ring-offset-[#04090c]"
-              aria-label="Hold to rev"
-              aria-describedby="rev-intro-help"
-              onClick={() => controls.current.activate?.()}
-            >
-              <IntroDial className="h-full w-full drop-shadow-[0_24px_40px_rgba(0,0,0,0.6)]" style={{ willChange: "transform" }} aria-hidden="true" />
-              <IntroDialLit
-                className="pointer-events-none absolute inset-0 h-full w-full"
-                aria-hidden="true"
-                tickRef={(i) => (el) => { ticks.current[i] = el; }}
-                redlineRef={redlineRef}
-              />
-              <span
-                ref={flareRef}
-                className="pointer-events-none absolute left-1/2 top-1/2 h-[46%] w-[46%] rounded-full mix-blend-screen"
-                style={{
-                  opacity: 0.4,
-                  transform: "translate(-50%, -50%) scale(0.8)",
-                  background: "radial-gradient(circle, rgba(255,240,245,0.95) 0%, rgba(255,90,120,0.55) 14%, rgba(255,60,90,0.18) 38%, transparent 68%)",
-                  willChange: "transform, opacity",
-                }}
-                aria-hidden="true"
-              />
-              <span className="pointer-events-none absolute left-1/2 top-[57%] -translate-x-1/2 text-center" aria-hidden="true">
-                <span ref={rpmRef} className="block font-display text-[clamp(1.6rem,6.5vmin,2.75rem)] leading-none tabular-nums tracking-wide text-[#8CEBFF] [text-shadow:0_0_14px_rgba(95,227,255,0.6)]">
-                  1,100
-                </span>
+            <span className="pointer-events-none absolute left-1/2 top-[58%] -translate-x-1/2 text-center" aria-hidden="true">
+              <span ref={rpmRef} className="block font-display text-[clamp(1.6rem,6.5vmin,2.75rem)] leading-none tabular-nums tracking-wide text-[#E6FCFF]">
+                1,100
               </span>
-              {GHOSTS.map((_, i) => (
-                <svg
-                  key={i}
-                  ref={(el) => { ghosts.current[i] = el; }}
-                  viewBox="0 0 400 400"
-                  className="pointer-events-none absolute inset-0 h-full w-full"
-                  style={{ opacity: 0, willChange: "transform, opacity" }}
-                  aria-hidden="true"
-                >
-                  <polygon points={`${CX - 6},${CY - 26} ${CX + 6},${CY - 26} ${CX + 2},${CY - 170} ${CX - 2},${CY - 170}`} fill="#FF3B5C" />
-                </svg>
-              ))}
+            </span>
+            {GHOSTS.map((_, i) => (
               <svg
-                ref={needleRef}
+                key={i}
+                ref={(el) => { ghosts.current[i] = el; }}
                 viewBox="0 0 400 400"
                 className="pointer-events-none absolute inset-0 h-full w-full"
-                style={{ transform: `rotate(${INTRO_GAUGE.angleFor(IDLE_RPM / 1000)}deg)`, willChange: "transform" }}
+                style={{ opacity: 0, willChange: "transform, opacity" }}
                 aria-hidden="true"
               >
-                <defs>
-                  <linearGradient id="intro-needle" x1="0" y1="1" x2="0" y2="0">
-                    <stop offset="0%" stopColor="#FF2A4A" stopOpacity="0.5" />
-                    <stop offset="70%" stopColor="#FF4A3A" />
-                    <stop offset="100%" stopColor="#FF8A5A" />
-                  </linearGradient>
-                </defs>
-                {/* Wide soft layers stand in for a glow filter, which would be costly to rotate. */}
-                <polygon points={`${CX - 16},${CY - 22} ${CX + 16},${CY - 22} ${CX + 7},${CY - 176} ${CX - 7},${CY - 176}`} fill="#FF3050" opacity="0.12" />
-                <polygon points={`${CX - 10},${CY - 24} ${CX + 10},${CY - 24} ${CX + 4.5},${CY - 173} ${CX - 4.5},${CY - 173}`} fill="#FF3050" opacity="0.25" />
-                <polygon points={`${CX - 6},${CY - 26} ${CX + 6},${CY - 26} ${CX + 2},${CY - 170} ${CX - 2},${CY - 170}`} fill="url(#intro-needle)" />
-                <polygon points={`${CX - 1.6},${CY - 30} ${CX + 1.6},${CY - 30} ${CX + 0.6},${CY - 166} ${CX - 0.6},${CY - 166}`} fill="#FFE4EA" opacity="0.9" />
+                <polygon points={BLADE} fill="#FF2E4A" />
               </svg>
-              <svg viewBox="0 0 400 400" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
-                <defs>
-                  <radialGradient id="intro-cap" cx="40%" cy="35%" r="70%">
-                    <stop offset="0%" stopColor="#F2FAFC" />
-                    <stop offset="45%" stopColor="#7E959C" />
-                    <stop offset="100%" stopColor="#1A262A" />
-                  </radialGradient>
-                </defs>
-                <circle cx={CX} cy={CY} r="27" fill="none" stroke="#FF3B5C" strokeOpacity="0.35" strokeWidth="4" />
-                <circle cx={CX} cy={CY} r="22" fill="url(#intro-cap)" stroke="#0B161A" strokeWidth="2" />
-                <circle cx={CX} cy={CY} r="7" fill="#0B161A" />
-              </svg>
-              {/* Glass glare */}
-              <span
-                className="pointer-events-none absolute inset-[3%] rounded-full"
-                style={{
-                  background: "linear-gradient(150deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 32%, transparent 46%, transparent 78%, rgba(255,255,255,0.05) 100%)",
-                }}
-                aria-hidden="true"
-              />
-            </button>
-          </div>
+            ))}
+            <svg
+              ref={needleRef}
+              viewBox="0 0 400 400"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              style={{ transform: `rotate(${INTRO_GAUGE.angleFor(IDLE_RPM / 1000)}deg)`, willChange: "transform" }}
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="intro-needle" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0%" stopColor="#C8102E" />
+                  <stop offset="50%" stopColor="#FF3B3B" />
+                  <stop offset="50%" stopColor="#E01E37" />
+                  <stop offset="100%" stopColor="#9E0C22" />
+                </linearGradient>
+              </defs>
+              <polygon points={BLADE} fill="#FF2E4A" opacity="0.22" stroke="#FF2E4A" strokeWidth="5" strokeLinejoin="round" />
+              <polygon points={BLADE} fill="url(#intro-needle)" />
+              <line x1={CX} y1={CY - 20} x2={CX} y2={CY - 168} stroke="#FFD9DF" strokeWidth="0.8" />
+            </svg>
+            <svg viewBox="0 0 400 400" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+              <defs>
+                <radialGradient id="intro-cap" cx="38%" cy="32%" r="75%">
+                  <stop offset="0%" stopColor="#FFFFFF" />
+                  <stop offset="35%" stopColor="#B9C9CE" />
+                  <stop offset="70%" stopColor="#4A5B60" />
+                  <stop offset="100%" stopColor="#141D20" />
+                </radialGradient>
+                <linearGradient id="intro-glass" x1="0" y1="0" x2="0.7" y2="1">
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.16" />
+                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.02" />
+                </linearGradient>
+                <mask id="intro-glass-mask">
+                  <circle cx={CX} cy={CY} r="184" fill="white" />
+                  <circle cx={CX + 70} cy={CY + 135} r="250" fill="black" />
+                </mask>
+              </defs>
+              <circle cx={CX} cy={CY} r="19" fill="url(#intro-cap)" stroke="#05090B" strokeWidth="1.5" />
+              <circle cx={CX} cy={CY} r="19" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="0.6" />
+              <circle cx={CX} cy={CY} r="5.5" fill="#05090B" />
+              {/* Glass: a hard-edged highlight across the top-left of the face */}
+              <circle cx={CX} cy={CY} r="184" fill="url(#intro-glass)" mask="url(#intro-glass-mask)" />
+            </svg>
+          </button>
         </div>
 
         <div className="text-center">

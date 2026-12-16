@@ -1,121 +1,139 @@
 import { CX, CY, MAX_RPM, REDLINE_START, makeGauge } from "@/lib/tachometer";
 
-// The rev-to-enter dial: a glossy instrument with a chrome bezel, a dense
-// glowing cyan scale over a dark teal face, a red redline and a dark inner
-// hub. Static and drawn once: its glow filters are costly to repaint, so the
-// lit ticks and redline glow live in IntroDialLit (no filters) and the needle,
-// flare and glare are layered on top by RevIntro.
+// The rev-to-enter dial: a machined chrome bezel, a dark teal face and a fine,
+// crisp cyan scale with a red redline. Everything is drawn with hard edges (no
+// blur filters) so it stays sharp at any pixel density. The face is static;
+// IntroDialLit holds what lights up, and RevIntro layers the needle, hub and
+// glass on top, so revving only changes transforms and opacities.
 
 export const INTRO_GAUGE = makeGauge({ start: -135, sweep: 270 });
 // A tick every 125 rpm.
 export const INTRO_TICKS = Array.from({ length: MAX_RPM * 8 + 1 }, (_, i) => i / 8);
 
-const CYAN = "#5FE3FF";
-const CYAN_DIM = "rgba(64, 200, 240, 0.55)";
-const RED = "#FF4A2A";
-export const LIT_COLOR = "#FFFFFF";
-export const LIT_RED_COLOR = "#FFB8A0";
+const CYAN = "#6FE8FF";
+const CYAN_MINOR = "rgba(111, 232, 255, 0.55)";
+const RED = "#FF3B2F";
+const LIT_COLOR = "#FFFFFF";
+const LIT_RED_COLOR = "#FFC2B5";
 
-export function introTickStyle(value) {
+const SCALE_OUTER = 177;
+
+function tickStyle(value) {
   const major = Number.isInteger(value);
   const half = !major && value % 0.5 === 0;
   const red = value >= REDLINE_START;
   return {
-    outer: major ? 181 : 178,
-    inner: major ? 157 : half ? 166 : 171,
-    width: major ? 3 : half ? 1.8 : 1,
-    color: red ? RED : major ? CYAN : CYAN_DIM,
+    inner: SCALE_OUTER - (major ? 21 : half ? 12 : 7),
+    width: major ? 2.6 : half ? 1.4 : 0.9,
+    color: red ? RED : major || half ? CYAN : CYAN_MINOR,
   };
 }
 
 const { angleFor, point, arc } = INTRO_GAUGE;
 
-// The dark wedge under the hub, between the end and the start of the scale.
+// The darker wedge under the hub, between the end and the start of the scale.
 function wedge(radius) {
   const [x1, y1] = point(angleFor(MAX_RPM), radius);
   const [x2, y2] = point(angleFor(0), radius);
   return `M ${CX} ${CY} L ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2} Z`;
 }
 
-const SUNBURST = Array.from({ length: 90 }, (_, i) => i * 4);
+const SUNBURST = Array.from({ length: 120 }, (_, i) => i * 3);
+
+function tickLine(value) {
+  const { inner, width } = tickStyle(value);
+  const a = angleFor(value);
+  const [x1, y1] = point(a, SCALE_OUTER);
+  const [x2, y2] = point(a, inner);
+  return { x1, y1, x2, y2, strokeWidth: width };
+}
 
 export default function IntroDial(svgProps) {
   return (
     <svg viewBox="0 0 400 400" {...svgProps}>
       <defs>
-        <linearGradient id="intro-bezel" x1="0.15" y1="0" x2="0.85" y2="1">
-          <stop offset="0%" stopColor="#E6F3F7" />
-          <stop offset="22%" stopColor="#6D8790" />
-          <stop offset="50%" stopColor="#1B2A30" />
-          <stop offset="78%" stopColor="#5F7A83" />
-          <stop offset="100%" stopColor="#C9DCE2" />
+        {/* Banded like turned metal: hard light and dark stops. */}
+        <linearGradient id="intro-bezel" x1="0.1" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stopColor="#F4FBFD" />
+          <stop offset="14%" stopColor="#9FB4BB" />
+          <stop offset="30%" stopColor="#E3EEF1" />
+          <stop offset="48%" stopColor="#2A383D" />
+          <stop offset="62%" stopColor="#101A1E" />
+          <stop offset="80%" stopColor="#7C949C" />
+          <stop offset="92%" stopColor="#DCE8EC" />
+          <stop offset="100%" stopColor="#5C727A" />
         </linearGradient>
-        <radialGradient id="intro-face" cx="50%" cy="46%" r="58%">
-          <stop offset="0%" stopColor="#16404C" />
-          <stop offset="45%" stopColor="#0A222B" />
-          <stop offset="100%" stopColor="#030A0D" />
-        </radialGradient>
-        <radialGradient id="intro-hub" cx="50%" cy="40%" r="60%">
-          <stop offset="0%" stopColor="#123540" />
-          <stop offset="100%" stopColor="#040D11" />
-        </radialGradient>
-        <linearGradient id="intro-band" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0%" stopColor="#1A6E9C" stopOpacity="0.15" />
-          <stop offset="60%" stopColor="#2FB6E8" stopOpacity="0.28" />
-          <stop offset="100%" stopColor="#7A5CFF" stopOpacity="0.3" />
+        <linearGradient id="intro-bezel-inner" x1="0.9" y1="1" x2="0.1" y2="0">
+          <stop offset="0%" stopColor="#C9D8DD" />
+          <stop offset="50%" stopColor="#1A2528" />
+          <stop offset="100%" stopColor="#8AA0A7" />
         </linearGradient>
-        <filter id="intro-glow" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="2.6" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
+        <radialGradient id="intro-face" cx="50%" cy="44%" r="56%">
+          <stop offset="0%" stopColor="#123A46" />
+          <stop offset="55%" stopColor="#0A1F27" />
+          <stop offset="100%" stopColor="#040B0E" />
+        </radialGradient>
+        <radialGradient id="intro-hub" cx="50%" cy="38%" r="62%">
+          <stop offset="0%" stopColor="#0F2C35" />
+          <stop offset="100%" stopColor="#03090B" />
+        </radialGradient>
       </defs>
 
-      {/* Chrome bezel and face */}
-      <circle cx={CX} cy={CY} r="195" fill="#020608" stroke="url(#intro-bezel)" strokeWidth="9" />
-      <circle cx={CX} cy={CY} r="189" fill="url(#intro-face)" stroke="#0B1C22" strokeWidth="2" />
-      <path d={wedge(189)} fill="rgba(0, 0, 0, 0.35)" />
+      {/* Bezel: outer chrome, a dark groove, then a thin inner chrome lip */}
+      <circle cx={CX} cy={CY} r="198" fill="#010405" />
+      <circle cx={CX} cy={CY} r="192.5" fill="none" stroke="url(#intro-bezel)" strokeWidth="10" />
+      <circle cx={CX} cy={CY} r="197.5" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1" />
+      <circle cx={CX} cy={CY} r="187" fill="none" stroke="#020607" strokeWidth="2" />
+      <circle cx={CX} cy={CY} r="185" fill="url(#intro-face)" stroke="url(#intro-bezel-inner)" strokeWidth="2.5" />
+      <path d={wedge(184)} fill="rgba(0, 0, 0, 0.4)" />
 
-      {/* Scale band, inner glow ring and redline */}
-      <path d={arc(0, MAX_RPM, 168)} fill="none" stroke="url(#intro-band)" strokeWidth="26" />
-      <path d={arc(0, MAX_RPM, 152)} fill="none" stroke={CYAN} strokeOpacity="0.55" strokeWidth="1.5" filter="url(#intro-glow)" />
-      <path d={arc(REDLINE_START, MAX_RPM, 168)} fill="none" stroke={RED} strokeOpacity="0.35" strokeWidth="26" />
+      {/* Scale rails and the redline band */}
+      <path d={arc(0, MAX_RPM, SCALE_OUTER + 1)} fill="none" stroke={CYAN} strokeOpacity="0.85" strokeWidth="1.2" />
+      <path d={arc(0, MAX_RPM, 150)} fill="none" stroke={CYAN} strokeOpacity="0.35" strokeWidth="0.8" />
+      <path d={arc(REDLINE_START, MAX_RPM, 172)} fill="none" stroke={RED} strokeOpacity="0.55" strokeWidth="9" />
 
       {/* Ticks */}
-      <g filter="url(#intro-glow)">
-        {INTRO_TICKS.map((value) => {
-          const { outer, inner, width, color } = introTickStyle(value);
-          const a = angleFor(value);
-          const [x1, y1] = point(a, outer);
-          const [x2, y2] = point(a, inner);
-          return <line key={value} x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={width} strokeLinecap="round" />;
-        })}
+      <g strokeLinecap="butt">
+        {INTRO_TICKS.map((value) => (
+          <line key={value} {...tickLine(value)} stroke={tickStyle(value).color} />
+        ))}
       </g>
 
       {/* Numbers */}
-      <g filter="url(#intro-glow)">
-        {Array.from({ length: MAX_RPM + 1 }, (_, v) => {
-          const [x, y] = point(angleFor(v), 132);
-          return (
-            <text key={v} x={x} y={y} textAnchor="middle" dominantBaseline="central" className="font-display" fontSize="25" fill={v >= REDLINE_START ? RED : CYAN}>
-              {v}
-            </text>
-          );
-        })}
-      </g>
+      {Array.from({ length: MAX_RPM + 1 }, (_, v) => {
+        const [x, y] = point(angleFor(v), 132);
+        return (
+          <text
+            key={v}
+            x={x}
+            y={y}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="font-display"
+            fontSize="27"
+            letterSpacing="0.5"
+            fill={v >= REDLINE_START ? RED : "#CFF7FF"}
+          >
+            {v}
+          </text>
+        );
+      })}
 
-      {/* Inner hub with a fine sunburst texture */}
-      <circle cx={CX} cy={CY} r="96" fill="url(#intro-hub)" stroke="rgba(120, 210, 240, 0.28)" strokeWidth="2" />
-      <g stroke="rgba(140, 220, 255, 0.07)" strokeWidth="1">
+      {/* Inner hub with a fine machined sunburst */}
+      <circle cx={CX} cy={CY} r="92" fill="url(#intro-hub)" />
+      <g stroke="rgba(160, 230, 255, 0.05)" strokeWidth="0.75">
         {SUNBURST.map((deg) => {
-          const [x1, y1] = point(deg, 34);
-          const [x2, y2] = point(deg, 94);
+          const [x1, y1] = point(deg, 28);
+          const [x2, y2] = point(deg, 90);
           return <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} />;
         })}
       </g>
-      <text x={CX} y={CY + 78} textAnchor="middle" className="font-body" fontSize="10" letterSpacing="3" fill={CYAN} opacity="0.85">
+      <circle cx={CX} cy={CY} r="92" fill="none" stroke={CYAN} strokeOpacity="0.45" strokeWidth="1.2" />
+      <circle cx={CX} cy={CY} r="88" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
+      <text x={CX} y={CY - 46} textAnchor="middle" className="font-body" fontSize="8" fontWeight="600" letterSpacing="2" fill={CYAN} opacity="0.7">
+        ×1000 r/min
+      </text>
+      <text x={CX} y={CY + 74} textAnchor="middle" className="font-body" fontSize="8.5" fontWeight="600" letterSpacing="3.5" fill={CYAN} opacity="0.8">
         RPM
       </text>
     </svg>
@@ -123,28 +141,25 @@ export default function IntroDial(svgProps) {
 }
 
 // What lights up as the revs climb: a white tick over each one passed, and the
-// redline band. Plain strokes with a wide faint stroke underneath for glow;
-// RevIntro flips their opacity.
+// redline band. RevIntro flips their opacity.
 export function IntroDialLit({ tickRef, redlineRef, ...svgProps }) {
   return (
     <svg viewBox="0 0 400 400" {...svgProps}>
       <g ref={redlineRef} opacity="0">
-        <path d={arc(REDLINE_START, MAX_RPM, 168)} fill="none" stroke="#FF5A30" strokeOpacity="0.35" strokeWidth="40" />
-        <path d={arc(REDLINE_START, MAX_RPM, 168)} fill="none" stroke="#FF6A3D" strokeWidth="26" />
+        <path d={arc(REDLINE_START, MAX_RPM, 172)} fill="none" stroke="#FF5236" strokeOpacity="0.3" strokeWidth="15" />
+        <path d={arc(REDLINE_START, MAX_RPM, 172)} fill="none" stroke="#FF4A2E" strokeWidth="9" />
       </g>
-      {INTRO_TICKS.map((value, i) => {
-        const { outer, inner, width } = introTickStyle(value);
-        const a = angleFor(value);
-        const [x1, y1] = point(a, outer);
-        const [x2, y2] = point(a, inner);
-        const color = value >= REDLINE_START ? LIT_RED_COLOR : LIT_COLOR;
-        return (
-          <g key={value} ref={tickRef(i)} opacity="0" stroke={color} strokeLinecap="round">
-            <line x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={width + 5} strokeOpacity="0.25" />
-            <line x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={width} />
-          </g>
-        );
-      })}
+      <g strokeLinecap="butt">
+        {INTRO_TICKS.map((value, i) => (
+          <line
+            key={value}
+            ref={tickRef(i)}
+            {...tickLine(value)}
+            stroke={value >= REDLINE_START ? LIT_RED_COLOR : LIT_COLOR}
+            opacity="0"
+          />
+        ))}
+      </g>
     </svg>
   );
 }
