@@ -1,106 +1,247 @@
-import Link from "next/link";
-import RevGauge from "@/components/home/RevGauge";
-import { ArrowRight } from "@/components/Icons";
+"use client";
 
-const HERO_LINES = [
+// Full-screen cinematic hero: an edge-to-edge muted video loop over a poster
+// still, letterbox bars that open like a film starting, and the headline
+// revealed line by line. The poster is the first paint (and stays if the video
+// can't play); the video only loads on screens that want motion. Footage paths
+// live in lib/media.js.
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight } from "@/components/Icons";
+import { HERO_MEDIA } from "@/lib/media";
+import { isSoundOn, onSoundChange, setSoundOn } from "@/lib/sound";
+import useIntroDone from "@/lib/useIntroDone";
+
+const LINES = [
   { text: "GEAR THAT", className: "text-white" },
   { text: "EARNS ITS", className: "text-outline text-white" },
-  { text: "KEEP", className: "text-throttle-orange" },
+  { text: "KEEP", className: "text-throttle-orange bloom-orange" },
 ];
 
-const HERO_STATS = [
-  { value: "5", label: "Gear categories" },
-  { value: "M-Pesa", label: "or cash on delivery" },
-  { value: "6 days", label: "a week, Mon – Sat" },
-];
-
-// Staggered horizontal light streaks behind the hero copy
-const STREAKS = [
-  { top: "22%", width: "38%", delay: "0s" },
-  { top: "41%", width: "22%", delay: "1.1s" },
-  { top: "63%", width: "30%", delay: "0.5s" },
-  { top: "78%", width: "18%", delay: "1.8s" },
-];
+const FADE_MS = 700;
 
 export default function Hero() {
+  const sectionRef = useRef(null);
+  const videoRef = useRef(null);
+  const progressRef = useRef(null);
+  const fadeRef = useRef(0);
+  // Hold the letterbox and type reveal until the rev-to-enter intro has gone.
+  const started = useIntroDone();
+  const [playing, setPlaying] = useState(false);
+  const [hasVideo, setHasVideo] = useState(false);
+  const [soundOn, setSoundState] = useState(false);
+
+  // Load and play the loop: the phone-sized file on small screens, nothing at
+  // all when motion is reduced or the visitor is saving data. Held until the
+  // rev-to-enter intro has gone, so it doesn't compete with it for bandwidth.
+  useEffect(() => {
+    const video = videoRef.current;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const saveData = navigator.connection?.saveData;
+    if (!video || reduced || saveData || !started) return undefined;
+
+    const files = window.matchMedia("(max-width: 767px)").matches ? HERO_MEDIA.mobile : HERO_MEDIA.desktop;
+    [["webm", "video/webm"], ["mp4", "video/mp4"]].forEach(([key, type]) => {
+      if (!files[key]) return;
+      const source = document.createElement("source");
+      source.src = files[key];
+      source.type = type;
+      video.appendChild(source);
+    });
+    setHasVideo(true);
+    video.load();
+
+    let visible = true;
+    let frame;
+    const tickProgress = () => {
+      if (video.duration && progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${video.currentTime / video.duration})`;
+      }
+      frame = requestAnimationFrame(tickProgress);
+    };
+    const onPlaying = () => {
+      setPlaying(true);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(tickProgress);
+    };
+    const onPause = () => cancelAnimationFrame(frame);
+    const onError = () => setHasVideo(false);
+    video.addEventListener("playing", onPlaying);
+    video.addEventListener("pause", onPause);
+    video.lastElementChild?.addEventListener("error", onError);
+    video.play().catch(() => {});
+
+    // Pause while scrolled away, to save battery and data.
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) video.play().catch(() => {});
+      else video.pause();
+    });
+    observer.observe(sectionRef.current);
+
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      video.removeEventListener("playing", onPlaying);
+      video.removeEventListener("pause", onPause);
+    };
+  }, [started]);
+
+  // Sound: fade the video's own audio in or out. Browsers only allow sound
+  // after a tap or key press, so a remembered "on" waits for the first one.
+  useEffect(() => {
+    if (!started || !hasVideo) return undefined;
+    const video = videoRef.current;
+
+    function fadeTo(target) {
+      cancelAnimationFrame(fadeRef.current);
+      const from = video.muted ? 0 : video.volume;
+      const begin = performance.now();
+      if (target > 0) {
+        video.volume = from;
+        video.muted = false;
+      }
+      const step = (now) => {
+        const t = Math.min(1, (now - begin) / FADE_MS);
+        video.volume = from + (target - from) * t;
+        if (t < 1) fadeRef.current = requestAnimationFrame(step);
+        else if (target === 0) video.muted = true;
+      };
+      fadeRef.current = requestAnimationFrame(step);
+    }
+
+    const apply = (on) => {
+      setSoundState(on);
+      fadeTo(on ? 0.8 : 0);
+    };
+
+    let unlock = null;
+    if (isSoundOn()) {
+      setSoundState(true);
+      unlock = () => {
+        if (isSoundOn()) fadeTo(0.8);
+        window.removeEventListener("pointerdown", unlock);
+        window.removeEventListener("keydown", unlock);
+      };
+      window.addEventListener("pointerdown", unlock);
+      window.addEventListener("keydown", unlock);
+    }
+    const stop = onSoundChange(apply);
+    return () => {
+      stop();
+      cancelAnimationFrame(fadeRef.current);
+      if (unlock) {
+        window.removeEventListener("pointerdown", unlock);
+        window.removeEventListener("keydown", unlock);
+      }
+    };
+  }, [started, hasVideo]);
+
   return (
-    <section className="relative isolate overflow-hidden bg-throttle-ink text-white grain min-h-[100svh] flex items-center">
-      <div className="absolute inset-0 grid-lines" aria-hidden="true" />
-      <div className="absolute -right-40 top-1/4 h-[36rem] w-[36rem] rounded-full bg-throttle-orange/20 blur-[160px]" aria-hidden="true" />
-      <div className="absolute -left-40 -bottom-40 h-96 w-96 rounded-full bg-white/5 blur-[120px]" aria-hidden="true" />
-
-      {STREAKS.map((s) => (
-        <span
-          key={s.top}
-          className="absolute left-0 h-px bg-gradient-to-r from-transparent via-throttle-orange to-transparent animate-streak"
-          style={{ top: s.top, width: s.width, animationDelay: s.delay }}
-          aria-hidden="true"
-        />
-      ))}
-
-      {/* Giant watermark */}
-      <span
-        className="pointer-events-none absolute -bottom-[0.18em] left-1/2 -translate-x-1/2 select-none whitespace-nowrap font-display leading-none text-white/[0.025]"
-        style={{ fontSize: "clamp(8rem, 30vw, 28rem)" }}
+    <section
+      ref={sectionRef}
+      className={`hero-cinematic night relative isolate flex min-h-[100svh] items-end overflow-hidden bg-throttle-ink pt-36 text-white md:pt-40 ${started ? "is-started" : ""}`}
+    >
+      {/* Poster first (the page's first paint), video fades in over it once it plays */}
+      <Image
+        src={HERO_MEDIA.poster}
+        alt={HERO_MEDIA.posterAlt}
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover"
+      />
+      <video
+        ref={videoRef}
+        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${playing ? "opacity-100" : "opacity-0"}`}
+        muted
+        loop
+        playsInline
+        preload="none"
         aria-hidden="true"
-      >
-        THROTTLE
-      </span>
+        tabIndex={-1}
+        disablePictureInPicture
+      />
 
-      <div className="relative z-10 max-w-7xl mx-auto w-full px-6 pt-36 pb-24 md:pt-40 grid grid-cols-1 lg:grid-cols-12 items-center gap-14">
-        <div className="lg:col-span-7">
-          <p className="eyebrow animate-fade-up">Anwar Center · Karen · Nairobi</p>
+      {/* Legibility: a dark fall-off at the bottom and a little at the top for the header */}
+      <div className="absolute inset-0 bg-gradient-to-t from-throttle-ink via-throttle-ink/55 to-transparent" aria-hidden="true" />
+      <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-throttle-ink/70 to-transparent" aria-hidden="true" />
+      <div className="hero-grain grain absolute inset-0" aria-hidden="true" />
 
-          <h1 className="display-xl mt-6">
-            {HERO_LINES.map((line, i) => (
-              <span key={line.text} className="block overflow-hidden pb-1">
-                <span
-                  className={`block animate-rise-in ${line.className}`}
-                  style={{ animationDelay: `${150 + i * 130}ms` }}
-                >
-                  {line.text}
-                </span>
+      {/* Letterbox bars that open on load */}
+      <div className="letterbox letterbox-top" aria-hidden="true" />
+      <div className="letterbox letterbox-bottom" aria-hidden="true" />
+
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-20 md:pb-32">
+        <p className="hero-fade eyebrow" style={{ "--d": "200ms" }}>Anwar Centre · Karen · Nairobi</p>
+        <h1
+          className="mt-4 font-display uppercase md:mt-5 leading-[0.86] tracking-wide"
+          style={{ fontSize: "clamp(3.4rem, min(18vw, 13svh), 11.5rem)" }}
+        >
+          {LINES.map((line, i) => (
+            <span key={line.text} className="block overflow-hidden pb-[0.04em]">
+              <span className={`hero-line block ${line.className}`} style={{ "--d": `${350 + i * 160}ms` }}>
+                {line.text}
               </span>
-            ))}
-          </h1>
-
-          <p className="font-body text-lg text-white/60 mt-8 max-w-lg leading-relaxed animate-fade-up [animation-delay:600ms]">
-            Premium riding gear and a workshop that keeps your bike running.
-            Everything a Nairobi rider needs, all in one stop.
-          </p>
-
-          <div className="flex flex-wrap gap-4 mt-10 animate-fade-up [animation-delay:750ms]">
-            <Link href="/shop" className="btn-primary">
-              Shop the gear <ArrowRight />
-            </Link>
-            <Link href="/services" className="btn-ghost-light">
-              Workshop & repairs
-            </Link>
-          </div>
-
-          <dl className="mt-16 grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-8 animate-fade-up [animation-delay:900ms]">
-            {HERO_STATS.map((stat) => (
-              <div key={stat.label}>
-                <dt className="sr-only">{stat.label}</dt>
-                <dd className="font-display text-3xl md:text-4xl tracking-wide text-white">{stat.value}</dd>
-                <dd className="font-body text-xs text-white/45 mt-1 leading-snug">{stat.label}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        <div className="lg:col-span-5 animate-fade-up [animation-delay:300ms]">
-          <RevGauge className="mx-auto w-full max-w-[26rem] lg:max-w-none" />
+            </span>
+          ))}
+        </h1>
+        <p className="hero-fade mt-4 max-w-md font-body md:mt-6 text-base leading-relaxed text-white/75 md:text-lg" style={{ "--d": "900ms" }}>
+          Riding gear and a workshop for Nairobi riders, all at one stop in Karen.
+        </p>
+        <div className="hero-fade mt-6 flex flex-wrap gap-3 md:mt-8 md:gap-4" style={{ "--d": "1050ms" }}>
+          <Link href="/shop" className="btn-primary glow-orange whitespace-nowrap px-4 py-3.5 text-xs tracking-[0.12em] md:px-8 md:py-4 md:text-sm md:tracking-[0.14em]">
+            Shop gear <ArrowRight />
+          </Link>
+          <Link href="/contact" className="btn-ghost-light whitespace-nowrap px-4 py-3.5 text-xs tracking-[0.12em] md:px-8 md:py-4 md:text-sm md:tracking-[0.14em]">
+            Visit the pitstop
+          </Link>
         </div>
       </div>
 
-      {/* Scroll cue */}
-      <div className="absolute bottom-8 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-3 md:flex" aria-hidden="true">
-        <span className="font-body text-[10px] uppercase tracking-mega text-white/40">Scroll</span>
-        <span className="flex h-10 w-6 justify-center rounded-full border border-white/25 pt-2">
-          <span className="h-2 w-1 rounded-full bg-throttle-orange animate-scroll-dot" />
+      {/* Sound toggle, bottom-left */}
+      {hasVideo && (
+        <button
+          type="button"
+          onClick={() => setSoundOn(!soundOn)}
+          className="hero-fade absolute bottom-6 left-6 z-20 flex items-center gap-2 font-body text-[11px] font-semibold uppercase tracking-[0.25em] text-white/70 transition-colors hover:text-white focus:outline-none focus-visible:text-white focus-visible:underline md:left-8"
+          style={{ "--d": "1300ms" }}
+        >
+          <SoundBars on={soundOn} />
+          {soundOn ? "Sound off" : "Sound on"}
+        </button>
+      )}
+
+      {/* Slow scroll cue */}
+      <div className="hero-fade absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 md:flex" style={{ "--d": "1500ms" }} aria-hidden="true">
+        <span className="font-body text-[10px] uppercase tracking-mega text-white/45">Scroll</span>
+        <span className="h-10 w-px overflow-hidden bg-white/15">
+          <span className="block h-1/2 w-full bg-throttle-orange animate-scroll-line" />
         </span>
       </div>
+
+      {/* Loop progress */}
+      {hasVideo && (
+        <div className="absolute inset-x-0 bottom-0 z-20 h-px bg-white/10" aria-hidden="true">
+          <div ref={progressRef} className="h-full origin-left bg-throttle-orange/80" style={{ transform: "scaleX(0)" }} />
+        </div>
+      )}
     </section>
+  );
+}
+
+function SoundBars({ on }) {
+  return (
+    <span className="flex h-3 items-end gap-[2px]" aria-hidden="true">
+      {[0.5, 1, 0.7, 0.35].map((h, i) => (
+        <span
+          key={i}
+          className={`w-[2px] bg-current ${on ? "animate-sound-bar" : ""}`}
+          style={{ height: on ? undefined : `${h * 30}%`, animationDelay: `${i * 120}ms` }}
+        />
+      ))}
+    </span>
   );
 }

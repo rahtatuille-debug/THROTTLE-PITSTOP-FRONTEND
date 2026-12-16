@@ -63,6 +63,14 @@ module.exports = {
           from: { transform: "translateX(-100%) skewX(-20deg)" },
           to: { transform: "translateX(250%) skewX(-20deg)" },
         },
+        "scroll-line": {
+          "0%": { transform: "translateY(-100%)" },
+          "100%": { transform: "translateY(200%)" },
+        },
+        "sound-bar": {
+          "0%, 100%": { height: "30%" },
+          "50%": { height: "100%" },
+        },
         "scroll-dot": {
           "0%": { transform: "translateY(0)", opacity: "1" },
           "100%": { transform: "translateY(14px)", opacity: "0" },
@@ -84,6 +92,8 @@ module.exports = {
         rev: "rev 2.4s cubic-bezier(0.3, 0.7, 0.3, 1) both, idle 2.5s ease-in-out 2.4s infinite",
         shine: "shine 1s ease",
         "scroll-dot": "scroll-dot 1.6s ease-in-out infinite",
+        "scroll-line": "scroll-line 2.4s cubic-bezier(0.6, 0, 0.4, 1) infinite",
+        "sound-bar": "sound-bar 0.9s ease-in-out infinite",
         pop: "pop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both",
         draw: "draw 0.8s ease-out 0.4s forwards",
       },
