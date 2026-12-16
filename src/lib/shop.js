@@ -8,9 +8,9 @@ export const SHOP_HOURS = [
   { days: "Sunday", time: "Closed" },
 ];
 
-export const SHOP_PHONES = ["0712 496 142", "0715 109 107"];
+export const SHOP_PHONES = ["0715 109 107"];
 
-// "0712 496 142" -> "tel:+254712496142"
+// "0715 109 107" -> "tel:+254715109107"
 export function phoneHref(phone) {
   return `tel:+254${phone.replace(/\s/g, "").replace(/^0/, "")}`;
 }
