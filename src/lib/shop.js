@@ -14,3 +14,12 @@ export const SHOP_PHONES = ["0712 496 142", "0715 109 107"];
 export function phoneHref(phone) {
   return `tel:+254${phone.replace(/\s/g, "").replace(/^0/, "")}`;
 }
+
+// WhatsApp line for orders, fittings and enquiries.
+export const SHOP_WHATSAPP = "0715 109 107";
+
+// whatsappHref("Hi") -> "https://wa.me/254715109107?text=Hi"
+export function whatsappHref(text = "") {
+  const number = `254${SHOP_WHATSAPP.replace(/\s/g, "").replace(/^0/, "")}`;
+  return `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+}

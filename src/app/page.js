@@ -5,6 +5,7 @@ import VisitBand from "@/components/VisitBand";
 import LightStreaks from "@/components/LightStreaks";
 import Hero from "@/components/home/Hero";
 import ScrollThrottle from "@/components/home/ScrollThrottle";
+import NewDrop from "@/components/home/NewDrop";
 import Marquee from "@/components/home/Marquee";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import Workshop from "@/components/home/Workshop";
@@ -26,6 +27,7 @@ export default async function HomePage() {
       <Hero />
       <ScrollThrottle />
       <LightStreaks />
+      <NewDrop />
       <Marquee />
 
       <CategoryGrid />

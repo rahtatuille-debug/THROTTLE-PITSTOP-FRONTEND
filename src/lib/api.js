@@ -61,3 +61,13 @@ export function createOrder(payload) {
 export function getOrder(id) {
   return apiFetch(`/orders/${id}/`);
 }
+
+// Launch pages (managed in Django admin). Price and stock come from the
+// linked product in the same response.
+export function getLaunches() {
+  return apiFetch(`/launches/`);
+}
+
+export function getLaunch(slug) {
+  return apiFetch(`/launches/${slug}/`);
+}
