@@ -86,7 +86,10 @@ export default function Footer() {
         </p>
 
         <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 font-body text-xs text-white/65 md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} Throttle Pitstop. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} Throttle Pitstop. All rights reserved.
+            <Link href="/privacy" className="link-underline ml-4 text-white/80 hover:text-white">Privacy policy</Link>
+          </p>
           <p className="uppercase tracking-[0.2em]">Anwar Center · Karen · Nairobi</p>
         </div>
       </div>

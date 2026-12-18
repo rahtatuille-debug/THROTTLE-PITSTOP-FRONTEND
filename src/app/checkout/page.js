@@ -416,6 +416,9 @@ export default function CheckoutPage() {
               <p className="mt-4 flex items-center justify-center gap-2 font-body text-xs text-white/45">
                 <WalletIcon className="w-4 h-4" /> No card needed. M-Pesa or cash.
               </p>
+              <p className="mt-2 text-center font-body text-xs text-white/45">
+                We use your details only for this order. <Link href="/privacy" className="underline underline-offset-2 hover:text-white">Privacy policy</Link>
+              </p>
             </div>
           </div>
         </aside>

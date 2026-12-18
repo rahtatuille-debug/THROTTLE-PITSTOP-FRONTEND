@@ -60,7 +60,8 @@ export default function RegisterForm({ next }) {
       <SubmitButton busy={busy} busyLabel="Creating your account…">Create account</SubmitButton>
       <p className="font-body text-xs leading-relaxed text-throttle-grey">
         We use your details for your orders, workshop bookings and account, and nothing else.
-        You can close your account at any time from Account details.
+        You can close your account at any time from Account details. Read our{" "}
+        <Link href="/privacy" className="font-semibold text-throttle-ink link-underline">privacy policy</Link>.
       </p>
       <p className="font-body text-sm text-throttle-grey">
         Already have an account?{" "}
