@@ -23,15 +23,15 @@ const LINES = [
 const FADE_MS = 700;
 const PHONE_QUERY = "(max-width: 767px)";
 
-// The still under the video. With a phone poster, a <picture> lets the browser
+// A still for the hero. With a phone version, a <picture> lets the browser
 // download only the one that fits the screen.
-function HeroPoster() {
-  if (!HERO_MEDIA.posterMobile) {
-    return <Image src={HERO_MEDIA.poster} alt={HERO_MEDIA.posterAlt} fill priority sizes="100vw" className="object-cover" />;
+function HeroStill({ src, srcMobile, alt, priority = false }) {
+  if (!srcMobile) {
+    return <Image src={src} alt={alt} fill priority={priority} sizes="100vw" className="object-cover object-[var(--hero-focus)] lg:object-center" />;
   }
-  const common = { alt: HERO_MEDIA.posterAlt, fill: true, priority: true, sizes: "100vw" };
-  const { props: { srcSet: desktop } } = getImageProps({ ...common, src: HERO_MEDIA.poster });
-  const { props: { srcSet: phone, ...rest } } = getImageProps({ ...common, src: HERO_MEDIA.posterMobile });
+  const common = { alt, fill: true, priority, sizes: "100vw" };
+  const { props: { srcSet: desktop } } = getImageProps({ ...common, src });
+  const { props: { srcSet: phone, ...rest } } = getImageProps({ ...common, src: srcMobile });
   return (
     <picture>
       <source media="(min-width: 768px)" srcSet={desktop} sizes="100vw" />
@@ -41,6 +41,16 @@ function HeroPoster() {
     </picture>
   );
 }
+
+// Where the video sits (see HERO_MEDIA.layout). Phones and tablets held
+// upright use the phone framing; the desktop framing starts at 1024px. The
+// frame classes in globals.css fade its edge into the background.
+const FRAME = [
+  HERO_MEDIA.layout.phone === "top" ? "hero-frame-top inset-x-0 top-0 h-[60svh]" : "inset-0",
+  HERO_MEDIA.layout.desktop === "right"
+    ? "hero-frame-right lg:inset-y-0 lg:left-[18%] lg:right-0 lg:h-auto lg:w-auto"
+    : "lg:inset-0 lg:h-auto lg:w-auto",
+].join(" ");
 
 export default function Hero() {
   const sectionRef = useRef(null);
@@ -52,6 +62,8 @@ export default function Hero() {
   const [playing, setPlaying] = useState(false);
   const [hasVideo, setHasVideo] = useState(false);
   const [soundOn, setSoundState] = useState(false);
+  // A play-once clip that can't play shows its last frame instead.
+  const [still, setStill] = useState(false);
 
   // Load and play the loop: the phone-sized file on small screens, nothing at
   // all when motion is reduced or the visitor is saving data. Held until the
@@ -60,7 +72,11 @@ export default function Hero() {
     const video = videoRef.current;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const saveData = navigator.connection?.saveData;
-    if (!video || reduced || saveData || !started) return undefined;
+    if (!video || !started) return undefined;
+    if (reduced || saveData) {
+      setStill(HERO_MEDIA.once);
+      return undefined;
+    }
 
     const files = window.matchMedia(PHONE_QUERY).matches ? HERO_MEDIA.mobile : HERO_MEDIA.desktop;
     [["webm", "video/webm"], ["mp4", "video/mp4"]].forEach(([key, type]) => {
@@ -87,15 +103,28 @@ export default function Hero() {
       frame = requestAnimationFrame(tickProgress);
     };
     const onPause = () => cancelAnimationFrame(frame);
-    const onError = () => setHasVideo(false);
+    const onError = () => {
+      setHasVideo(false);
+      setStill(HERO_MEDIA.once);
+    };
+    // A reveal ends on its last frame and stays there.
+    const onEnded = () => {
+      cancelAnimationFrame(frame);
+      if (progressRef.current) progressRef.current.style.transform = "scaleX(1)";
+    };
     video.addEventListener("playing", onPlaying);
     video.addEventListener("pause", onPause);
+    video.addEventListener("ended", onEnded);
     video.lastElementChild?.addEventListener("error", onError);
-    video.play().catch(() => {});
+    // Autoplay blocked (some data-saving and low-power modes): a reveal shows
+    // its last frame; a loop keeps its poster.
+    video.play().catch(() => setStill(HERO_MEDIA.once));
 
-    // Pause while scrolled away, to save battery and data.
+    // Pause while scrolled away, to save battery and data. A finished reveal
+    // stays on its last frame rather than starting again.
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (video.ended) return;
       if (visible) video.play().catch(() => {});
       else video.pause();
     });
@@ -106,6 +135,7 @@ export default function Hero() {
       cancelAnimationFrame(frame);
       video.removeEventListener("playing", onPlaying);
       video.removeEventListener("pause", onPause);
+      video.removeEventListener("ended", onEnded);
     };
   }, [started]);
 
@@ -162,21 +192,27 @@ export default function Hero() {
   return (
     <section
       ref={sectionRef}
-      className={`hero-cinematic night relative isolate flex min-h-[100svh] items-end overflow-hidden bg-throttle-ink pt-36 text-white md:pt-40 ${started ? "is-started" : ""}`}
+      className={`hero-cinematic night relative isolate flex min-h-[100svh] items-end overflow-hidden bg-throttle-ink text-white ${
+        HERO_MEDIA.layout.phone === "top" ? "pt-[48svh] lg:pt-40" : "pt-36 md:pt-40"
+      } ${started ? "is-started" : ""}`}
+      style={HERO_MEDIA.posterMobile ? undefined : { "--hero-focus": HERO_MEDIA.phoneFocus }}
     >
       {/* Poster first (the page's first paint), video fades in over it once it plays */}
-      <HeroPoster />
-      <video
-        ref={videoRef}
-        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${playing ? "opacity-100" : "opacity-0"}`}
-        muted
-        loop
-        playsInline
-        preload="none"
-        aria-hidden="true"
-        tabIndex={-1}
-        disablePictureInPicture
-      />
+      <div className={`absolute ${FRAME}`}>
+        <HeroStill src={HERO_MEDIA.poster} srcMobile={HERO_MEDIA.posterMobile} alt={HERO_MEDIA.posterAlt} priority />
+        {still && HERO_MEDIA.end && <HeroStill src={HERO_MEDIA.end} srcMobile={HERO_MEDIA.endMobile} alt="" />}
+        <video
+          ref={videoRef}
+          className={`absolute inset-0 h-full w-full object-cover object-[var(--hero-focus)] transition-opacity duration-1000 lg:object-center ${playing ? "opacity-100" : "opacity-0"}`}
+          muted
+          loop={!HERO_MEDIA.once}
+          playsInline
+          preload="none"
+          aria-hidden="true"
+          tabIndex={-1}
+          disablePictureInPicture
+        />
+      </div>
 
       {/* Legibility: a dark fall-off at the bottom and a little at the top for the header */}
       <div className="absolute inset-0 bg-gradient-to-t from-throttle-ink via-throttle-ink/55 to-transparent" aria-hidden="true" />
@@ -214,8 +250,8 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Sound toggle, bottom-left */}
-      {hasVideo && (
+      {/* Sound toggle, bottom-left (only for a clip with sound) */}
+      {hasVideo && HERO_MEDIA.audio && (
         <button
           type="button"
           onClick={() => setSoundOn(!soundOn)}
@@ -235,8 +271,8 @@ export default function Hero() {
         </span>
       </div>
 
-      {/* Loop progress */}
-      {hasVideo && (
+      {/* Loop progress (a reveal just plays once, so it has none) */}
+      {hasVideo && !HERO_MEDIA.once && (
         <div className="absolute inset-x-0 bottom-0 z-20 h-px bg-white/10" aria-hidden="true">
           <div ref={progressRef} className="h-full origin-left bg-throttle-orange/80" style={{ transform: "scaleX(0)" }} />
         </div>
