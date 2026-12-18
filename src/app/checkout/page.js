@@ -1,12 +1,16 @@
 "use client";
 
+// Checkout writes the bag and the customer's details into a WhatsApp message
+// to the shop (lib/whatsappOrder.js). Nothing is sent to the backend except,
+// for signed-in customers who ask, a new saved address.
+
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import Link from "next/link";
 import Image from "next/image";
-import { createOrder } from "@/lib/api";
 import { accountApi } from "@/lib/account";
+import { SHOP_HOURS, SHOP_WHATSAPP, whatsappHref } from "@/lib/shop";
+import { buildOrderMessage } from "@/lib/whatsappOrder";
 import { useAuth } from "@/context/AuthContext";
 import { formatKES } from "@/lib/format";
 import PageHero from "@/components/PageHero";
@@ -14,8 +18,8 @@ import ProductPlaceholder from "@/components/ProductPlaceholder";
 import { ArrowRight, WalletIcon } from "@/components/Icons";
 
 const PAYMENT_OPTIONS = [
-  { value: "cod", label: "Cash on Delivery", detail: "Pay when your order arrives." },
-  { value: "mpesa", label: "M-Pesa", detail: "We'll follow up with payment details." },
+  { value: "cod", label: "Cash on delivery", detail: "Pay when your order arrives." },
+  { value: "mpesa", label: "M-Pesa", detail: "We'll send the M-Pesa details on WhatsApp." },
 ];
 
 function Step({ number, title, children }) {
@@ -39,7 +43,6 @@ function isLikelyKenyanPhone(value) {
 }
 
 export default function CheckoutPage() {
-  const router = useRouter();
   const { items, subtotal, clearCart } = useCart();
   const { user, signedIn, status } = useAuth();
 
@@ -50,9 +53,10 @@ export default function CheckoutPage() {
   const [notes, setNotes] = useState("");
 
   const [phoneError, setPhoneError] = useState("");
-  const [generalError, setGeneralError] = useState("");
-  const [itemErrors, setItemErrors] = useState({});
-  const [submitting, setSubmitting] = useState(false);
+  // The WhatsApp link once the order has been written out, so it can be
+  // opened again if the app didn't open; `done` once they say it's sent.
+  const [sentHref, setSentHref] = useState("");
+  const [done, setDone] = useState(false);
 
   // Signed-in extras: saved addresses fill the form, and the order can be
   // tagged with a bike from the garage.
@@ -100,10 +104,8 @@ export default function CheckoutPage() {
     && deliveryAddress.trim() !== [selectedAddress.address, selectedAddress.directions].filter(Boolean).join("\n").trim();
   const canSaveAddress = signedIn && addresses.length < 10 && (!selectedAddress || editedSaved);
 
-  async function handleSubmit(e) {
+  function handleSubmit(e) {
     e.preventDefault();
-    setGeneralError("");
-    setItemErrors({});
 
     if (!isLikelyKenyanPhone(customerPhone)) {
       setPhoneError("Enter a valid phone number, e.g. 0712345678 or +254712345678.");
@@ -111,62 +113,67 @@ export default function CheckoutPage() {
     }
     setPhoneError("");
 
-    setSubmitting(true);
-    try {
-      const payload = {
-        customer_name: customerName,
-        customer_phone: customerPhone,
-        delivery_address: deliveryAddress,
-        payment_method: paymentMethod,
-        notes,
-        items: items.map((item) => ({
-          product_id: item.productId,
-          quantity: item.quantity,
-        })),
-      };
-      // Signed in: through the storefront's proxy, so the order lands in the
-      // account. Guests post straight to the shop as before.
-      const order = signedIn
-        ? await accountApi("orders/", { method: "POST", body: { ...payload, bike: bikeId ? Number(bikeId) : null } })
-        : await createOrder(payload);
-      if (signedIn && saveAddress && canSaveAddress) {
-        await accountApi("account/addresses/", {
-          method: "POST",
-          body: {
-            recipient_name: customerName,
-            phone: customerPhone,
-            address: deliveryAddress,
-            is_default: addresses.length === 0,
-          },
-        }).catch(() => {}); // the order matters more than the address book
-      }
-      clearCart();
-      router.push(`/order-confirmation/${order.id}`);
-    } catch (err) {
-      // If the API identified which line item(s) are the problem (e.g.
-      // stock changed since it was added to the cart), surface that
-      // next to the offending item; otherwise show a general banner.
-      const body = err.body;
-      if (body && typeof body === "object" && !Array.isArray(body) && body.items) {
-        const errors = {};
-        body.items.forEach((itemError, index) => {
-          if (itemError && items[index]) {
-            errors[items[index].productId] =
-              typeof itemError === "string" ? itemError : JSON.stringify(itemError);
-          }
-        });
-        setItemErrors(errors);
-        if (Object.keys(errors).length === 0) {
-          setGeneralError("Some items in your cart are no longer available. Please review your cart and try again.");
-        }
-      } else {
-        setGeneralError(
-          "We couldn't place your order. Please check your details and try again."
-        );
-      }
-    } finally {
-      setSubmitting(false);
+    const bike = bikes.find((b) => String(b.id) === bikeId);
+    const href = whatsappHref(buildOrderMessage({
+      items,
+      subtotal,
+      name: customerName,
+      phone: customerPhone,
+      address: deliveryAddress,
+      bike: bike?.label,
+      notes,
+      payment: paymentMethod,
+      origin: window.location.origin,
+    }));
+    // Open WhatsApp first, while the tap still counts as the visitor's own:
+    // phones block a new window opened after waiting on anything else.
+    window.open(href, "_blank", "noopener,noreferrer");
+    setSentHref(href);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    if (signedIn && saveAddress && canSaveAddress) {
+      setSaveAddress(false);
+      accountApi("account/addresses/", {
+        method: "POST",
+        body: {
+          recipient_name: customerName,
+          phone: customerPhone,
+          address: deliveryAddress,
+          is_default: addresses.length === 0,
+        },
+      })
+        .then((saved) => {
+          setAddresses((list) => [...list, saved]);
+          setAddressId(String(saved.id));
+        })
+        .catch(() => {}); // the order matters more than the address book
     }
+  }
+
+  function finish() {
+    clearCart();
+    setDone(true);
+    window.scrollTo({ top: 0 });
+  }
+
+  if (done) {
+    return (
+      <>
+        <PageHero eyebrow="Order sent" title="Thanks," accent="rider." watermark="SENT" />
+        <section className="max-w-3xl mx-auto px-6 py-20 text-center">
+          <p className="font-body text-lg text-throttle-ink">
+            We&apos;ll reply on WhatsApp to confirm stock, delivery and payment.
+          </p>
+          <p className="mt-3 font-body text-sm text-throttle-grey">
+            {SHOP_HOURS.map((h) => `${h.days}: ${h.time}`).join(" · ")}. Questions? WhatsApp or call {SHOP_WHATSAPP}.
+          </p>
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <Link href="/shop" className="btn-primary">Keep shopping <ArrowRight /></Link>
+            <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="btn-ghost-dark">Open WhatsApp</a>
+          </div>
+        </section>
+      </>
+    );
   }
 
   if (items.length === 0) {
@@ -187,21 +194,28 @@ export default function CheckoutPage() {
 
   return (
     <>
-      <PageHero eyebrow="Secure checkout" title="Almost" accent="there." watermark="GO" />
+      <PageHero eyebrow="Checkout" title="Order on" accent="WhatsApp." watermark="GO" />
 
       <section className="max-w-7xl mx-auto px-6 py-16 md:py-20 grid grid-cols-1 gap-14 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          {generalError && (
-            <div className="border-l-4 border-red-500 bg-red-50 text-red-700 font-body text-sm px-5 py-4 mb-8">
-              {generalError}
+          {sentHref ? (
+            <div role="status" className="mb-10 border-l-4 border-green-600 bg-green-50 px-5 py-5 font-body text-sm text-throttle-ink">
+              <p className="font-semibold">Your order is written out in WhatsApp. Press send there to place it.</p>
+              <p className="mt-1 text-throttle-grey">We&apos;ll reply on WhatsApp to confirm stock, delivery and payment.</p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <button type="button" onClick={finish} className="btn-dark">
+                  I&apos;ve sent it <ArrowRight />
+                </button>
+                <a href={sentHref} target="_blank" rel="noopener noreferrer" className="btn-ghost-dark">
+                  WhatsApp didn&apos;t open?
+                </a>
+              </div>
             </div>
-          )}
-
-          {status === "signed-out" && (
+          ) : status === "signed-out" && (
             <p className="mb-10 flex flex-wrap items-center gap-x-2 gap-y-1 bg-throttle-cream px-5 py-4 font-body text-sm text-throttle-ink">
-              Checking out as a guest.
+              Ordering as a guest.
               <Link href="/account/login?next=/checkout" className="font-semibold link-underline">Sign in</Link>
-              to track this order and use your saved address.
+              to fill in your saved address and bike.
             </p>
           )}
 
@@ -374,9 +388,6 @@ export default function CheckoutPage() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-body text-sm text-white leading-snug">{item.name}</p>
-                      {itemErrors[item.productId] && (
-                        <p className="font-body text-xs text-red-400 mt-1">{itemErrors[item.productId]}</p>
-                      )}
                     </div>
                     <p className="font-body text-sm font-semibold text-white whitespace-nowrap">
                       {formatKES(item.price * item.quantity)}
@@ -392,7 +403,7 @@ export default function CheckoutPage() {
                 </div>
                 <div className="flex justify-between text-white/60">
                   <span>Delivery</span>
-                  <span>Confirmed by phone</span>
+                  <span>Confirmed on WhatsApp</span>
                 </div>
               </div>
 
@@ -401,23 +412,17 @@ export default function CheckoutPage() {
                 <span className="font-display text-5xl tracking-wide leading-none">{formatKES(subtotal)}</span>
               </div>
 
-              <button
-                type="submit"
-                form="checkout-form"
-                disabled={submitting}
-                className="btn-primary w-full mt-8"
-              >
-                {submitting ? "Placing order..." : (
-                  <>
-                    Place order <ArrowRight />
-                  </>
-                )}
+              <button type="submit" form="checkout-form" className="btn-primary w-full mt-8">
+                {sentHref ? "Send again on WhatsApp" : "Send order on WhatsApp"} <ArrowRight />
               </button>
-              <p className="mt-4 flex items-center justify-center gap-2 font-body text-xs text-white/45">
+              <p className="mt-4 text-center font-body text-xs text-white/60">
+                Opens WhatsApp to {SHOP_WHATSAPP} with your order written out, ready to send.
+              </p>
+              <p className="mt-3 flex items-center justify-center gap-2 font-body text-xs text-white/45">
                 <WalletIcon className="w-4 h-4" /> No card needed. M-Pesa or cash.
               </p>
               <p className="mt-2 text-center font-body text-xs text-white/45">
-                We use your details only for this order. <Link href="/privacy" className="underline underline-offset-2 hover:text-white">Privacy policy</Link>
+                Your order goes straight to the shop on WhatsApp; this site keeps no copy. <Link href="/privacy" className="underline underline-offset-2 hover:text-white">Privacy policy</Link>
               </p>
             </div>
           </div>

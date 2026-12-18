@@ -11,7 +11,6 @@ import PageHero from "@/components/PageHero";
 
 const TABS = [
   { href: "/account", label: "Overview" },
-  { href: "/account/orders", label: "Orders" },
   { href: "/account/bookings", label: "Bookings" },
   { href: "/account/garage", label: "Garage" },
   { href: "/account/wishlist", label: "Saved" },

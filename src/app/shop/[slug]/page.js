@@ -8,7 +8,7 @@ import { formatKES } from "@/lib/format";
 import AddToCartButton from "@/components/AddToCartButton";
 import WishlistButton from "@/components/WishlistButton";
 import ProductPlaceholder from "@/components/ProductPlaceholder";
-import { SHOP_PHONES, phoneHref } from "@/lib/shop";
+import { SHOP_PHONES, phoneHref, whatsappHref } from "@/lib/shop";
 import { ShieldIcon, WalletIcon, WrenchIcon } from "@/components/Icons";
 
 const PERKS = [
@@ -35,6 +35,8 @@ export default async function ProductPage({ params }) {
   }
 
   const primaryImage = product.images?.[0];
+  // Helmets come in sizes and colours: the WhatsApp order asks for both.
+  const hasOptions = Boolean(product.available_sizes?.length || product.colourways?.length);
 
   return (
     <>
@@ -97,9 +99,28 @@ export default async function ProductPage({ params }) {
 
           {!product.catalogue_only && <AddToCartButton product={product} />}
           <WishlistButton product={product} variant="pill" className="mt-5" />
-          {product.colourways?.length ? <AxorSpecifications product={product} /> : product.catalogue_only && (
-            <a className="btn-primary mt-6" href={phoneHref(SHOP_PHONES[0])}>Call to enquire</a>
+          {/* Catalogue products (Axor helmets, Future Eyes catalogue lights) can't go
+              in the bag: they're ordered in a WhatsApp chat, where the shop confirms
+              stock (and the price, size and colour where those apply). */}
+          {product.catalogue_only && (
+            <div className="mt-6">
+              <div className="flex flex-wrap gap-3">
+                <a
+                  className="btn-primary"
+                  href={whatsappHref(`Hi Throttle Pitstop, I'd like to order the ${product.name}.${hasOptions ? "\nSize: \nColour: " : ""}`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Order on WhatsApp
+                </a>
+                <a className="btn-ghost-dark" href={phoneHref(SHOP_PHONES[0])}>Call {SHOP_PHONES[0]}</a>
+              </div>
+              <p className="mt-3 font-body text-xs text-throttle-grey">
+                {hasOptions ? "Tell us your size and colour, and we" : "We"}&apos;ll confirm {product.price == null ? "the price and stock" : "stock and delivery"} on WhatsApp.
+              </p>
+            </div>
           )}
+          {product.colourways?.length ? <AxorSpecifications product={product} /> : null}
 
           <ul className="mt-10 space-y-4 border-t border-throttle-line pt-8">
             {PERKS.map(({ icon: Icon, text }) => (

@@ -61,19 +61,6 @@ export function getCategories() {
   return apiFetch(`/categories/`, { cacheFor: CATALOGUE_CACHE_SECONDS });
 }
 
-export function createOrder(payload) {
-  return apiFetch(`/orders/`, {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
-}
-
-// Pass the signed-in customer's access token for orders placed from an
-// account: those are private to that account.
-export function getOrder(id, accessToken) {
-  return apiFetch(`/orders/${id}/`, accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {});
-}
-
 export function getBookingOptions() {
   return apiFetch(`/bookings/options/`);
 }

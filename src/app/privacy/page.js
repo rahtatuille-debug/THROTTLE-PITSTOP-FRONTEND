@@ -118,14 +118,14 @@ export default function PrivacyPage() {
               head={["When you…", "We keep", "So that we can"]}
               rows={[
                 [
-                  "Place an order (with or without an account)",
-                  "Your name, phone number, delivery address, any notes, what you ordered, how you chose to pay, and the bike you picked (if signed in)",
+                  "Order on WhatsApp (with or without an account)",
+                  "The website keeps nothing. Checkout writes your order (the items, your name, phone number, delivery address, any notes, how you'd like to pay and, if signed in, the bike you picked) into a WhatsApp message, and it reaches us only if you send it. We keep that chat",
                   "Confirm the order, deliver it, take payment and help if something goes wrong",
                 ],
                 [
                   "Create an account",
                   "Your name, email, phone number (optional) and password. We store the password only in scrambled (hashed) form, so nobody here can read it. We also note when you joined and last signed in",
-                  "Sign you in, show your orders and bookings, and reset your password",
+                  "Sign you in, show your bookings, and reset your password",
                 ],
                 [
                   "Save addresses",
@@ -155,8 +155,8 @@ export default function PrivacyPage() {
               ]}
             />
             <p>
-              If you message or call us on WhatsApp or by phone, that conversation is handled by WhatsApp or your phone network as well
-              as by us. We use it only to answer you.
+              Orders and other messages you send us on WhatsApp are carried by WhatsApp (a Meta service) under its own privacy policy,
+              as well as kept by us; calls go through your phone network. We use them only to answer you and fill your order.
             </p>
             <p>
               We don&apos;t take card details. Payment is in cash on delivery or by M-Pesa, which we arrange with you directly.
@@ -183,6 +183,9 @@ export default function PrivacyPage() {
                 them, and a database provider stores the data. An email provider sends password-reset and booking emails. They process
                 your details only to provide that service to us.
               </li>
+              <li>
+                <strong>WhatsApp</strong>, which carries the orders and messages you send us.
+              </li>
               <li><strong>Authorities</strong>, if the law requires us to share something, for example with the Kenya Revenue Authority or the police with a lawful request.</li>
             </List>
             <p>We never sell or rent your details to anyone.</p>
@@ -190,7 +193,7 @@ export default function PrivacyPage() {
 
           <Section id="abroad" title="Where it's stored">
             <p>
-              Our hosting and email providers run servers outside Kenya, so your details may be stored or processed abroad. We use
+              Our hosting and email providers, and WhatsApp, run servers outside Kenya, so your details may be stored or processed abroad. We use
               established providers that protect data with encryption and access controls, and we share only what&apos;s needed to run
               the site.
             </p>
@@ -204,8 +207,8 @@ export default function PrivacyPage() {
                 away, cancel any open bookings, and you can no longer sign in.
               </li>
               <li>
-                <strong>Orders and workshop bookings</strong> are business records. We keep them, with the name, phone number and address
-                on them, for as long as we need them for accounting, tax and warranty purposes, then delete them.
+                <strong>Orders (our WhatsApp chats) and workshop bookings</strong> are business records. We keep them, with the name,
+                phone number and address on them, for as long as we need them for accounting, tax and warranty purposes, then delete them.
               </li>
               <li><strong>IP addresses</strong> are used only to count recent attempts on sign-in and password forms, and aren&apos;t linked to your account.</li>
             </List>

@@ -6,9 +6,8 @@ export const dynamic = "force-dynamic";
 // The browser's way to reach the customer's own data in Django, as the
 // signed-in customer. Only these paths are passed through.
 const ALLOWED = [
-  /^account\/(addresses|bikes|bookings|wishlist|orders)\/(\d+\/)?(cancel\/)?$/,
+  /^account\/(addresses|bikes|bookings|wishlist)\/(\d+\/)?(cancel\/)?$/,
   /^auth\/(me|password|delete)\/$/,
-  /^orders\/$/,
 ];
 
 async function handle(request, { params }) {

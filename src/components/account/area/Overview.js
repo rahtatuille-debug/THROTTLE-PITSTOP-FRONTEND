@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { useWishlist } from "@/context/WishlistContext";
-import { formatKES } from "@/lib/format";
-import { ArrowRight, BagIcon, BikeIcon, CalendarIcon, HeartIcon } from "@/components/Icons";
+import { ArrowRight, BikeIcon, CalendarIcon, HeartIcon } from "@/components/Icons";
 import { FormAlert } from "@/components/account/Form";
-import { EmptyState, LoadError, Loading, Panel, StatusBadge, formatDate, formatDateTime, formatDay, useAccountData } from "./ui";
+import { EmptyState, LoadError, Loading, Panel, StatusBadge, formatDateTime, formatDay, useAccountData } from "./ui";
 
 const WELCOME = {
-  new: "Your account is ready. Orders you place while signed in will show up here.",
+  new: "Your account is ready. Add your bikes and a delivery address, and they'll fill in checkout and bookings for you.",
   reset: "Your password has been changed and you're signed in.",
 };
 
@@ -24,11 +23,9 @@ function MoreLink({ href, children }) {
 export default function Overview({ welcome }) {
   const { user } = useAuth();
   const { count: savedCount } = useWishlist();
-  const orders = useAccountData("account/orders/");
   const bookings = useAccountData("account/bookings/");
   const bikes = useAccountData("account/bikes/");
 
-  const recentOrders = orders.data?.results?.slice(0, 3) ?? [];
   const openBookings = (bookings.data ?? []).filter((b) => !["completed", "cancelled"].includes(b.status));
 
   return (
@@ -42,9 +39,8 @@ export default function Overview({ welcome }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-px border border-throttle-line bg-throttle-line md:grid-cols-4">
+      <div className="grid grid-cols-3 gap-px border border-throttle-line bg-throttle-line">
         {[
-          { icon: BagIcon, label: "Orders", value: orders.data?.count, href: "/account/orders" },
           { icon: CalendarIcon, label: "Open bookings", value: bookings.data ? openBookings.length : undefined, href: "/account/bookings" },
           { icon: BikeIcon, label: "Bikes", value: bikes.data?.length, href: "/account/garage" },
           { icon: HeartIcon, label: "Saved", value: savedCount, href: "/account/wishlist" },
@@ -57,32 +53,7 @@ export default function Overview({ welcome }) {
         ))}
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <Panel title="Recent orders" action={<MoreLink href="/account/orders">All orders</MoreLink>}>
-          {orders.loading ? <Loading /> : orders.error ? <LoadError message={orders.error} onRetry={orders.reload} /> : recentOrders.length === 0 ? (
-            <EmptyState icon={BagIcon} title="No orders yet" href="/shop" cta="Shop gear">
-              Orders placed while you&apos;re signed in are tracked here.
-            </EmptyState>
-          ) : (
-            <ul className="divide-y divide-throttle-line">
-              {recentOrders.map((order) => (
-                <li key={order.id}>
-                  <Link href={`/account/orders/${order.id}`} className="flex items-center justify-between gap-4 py-4 hover:text-throttle-orange">
-                    <div className="min-w-0">
-                      <p className="font-body text-sm font-semibold text-throttle-ink">Order #{order.id}</p>
-                      <p className="truncate font-body text-xs text-throttle-grey">{formatDate(order.created_at)} · {order.item_names.join(", ")}</p>
-                    </div>
-                    <div className="flex shrink-0 flex-col items-end gap-2">
-                      <StatusBadge status={order.status} label={order.status_label} />
-                      <span className="font-body text-sm font-semibold text-throttle-ink">{formatKES(order.total)}</span>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-
+      <div>
         <Panel title="Workshop" action={<MoreLink href="/account/bookings">All bookings</MoreLink>}>
           {bookings.loading ? <Loading /> : bookings.error ? <LoadError message={bookings.error} onRetry={bookings.reload} /> : openBookings.length === 0 ? (
             <EmptyState icon={CalendarIcon} title="Nothing booked" href="/account/bookings/new" cta="Book the workshop">

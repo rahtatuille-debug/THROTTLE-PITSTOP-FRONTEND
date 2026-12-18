@@ -2,8 +2,8 @@
 
 Next.js (App Router) + Tailwind storefront for Throttle Pitstop
 (Anwar Center, Karen). Covers **Phase 0–3** of the build plan: site
-shell, branding, the product catalog (shop grid + product detail), and
-cart + guest checkout, reading from the Django backend API.
+shell, branding, the product catalog (shop grid + product detail), and a
+bag that orders on WhatsApp, reading from the Django backend API.
 
 ## Stack
 - Next.js 14 (App Router, JavaScript)
@@ -45,11 +45,10 @@ not a localhost address.
 - `/launch/[slug]` — Product launch pages, built in Django admin (Launches)
 - `/shop` — Full catalog grid with category filter sidebar
 - `/shop/[slug]` — Product detail page
-- `/checkout` — Checkout as a guest or signed in (signed in: saved address
-  and bike fill in, and the order is kept in the account)
-- `/order-confirmation/[id]` — Order summary after checkout
+- `/checkout` — Writes the bag and delivery details into a WhatsApp message
+  to the shop (see "Ordering on WhatsApp" below)
 - `/account/login`, `/register`, `/forgot-password`, `/reset-password` — Sign in
-- `/account` — Overview, orders, workshop bookings (and `/account/bookings/new`),
+- `/account` — Overview, workshop bookings (and `/account/bookings/new`),
   garage, saved gear and details (profile, addresses, password, close account)
 - `/contact` — Phone numbers, opening hours, location
 - `/about` — Shop story, values and the gear range
@@ -179,15 +178,14 @@ talks to Django for account data and never sees a token:
   site's own origin. This works in Safari, which blocks the cross-site
   cookies a direct Vercel→Render setup would need.
 - The proxy passes through only an allowlist of paths (addresses, bikes,
-  bookings, wishlist, account orders, profile, password, close account,
-  and placing an order).
+  bookings, wishlist, profile, password, close account).
 - `src/middleware.js` refreshes an expired access token on page loads and
   sends signed-out visitors from `/account/*` to `/account/login?next=…`.
 - `useAuth()` (`src/context/AuthContext.js`) gives client components the
   signed-in customer; `useWishlist()` the saved gear. A guest's hearts are
   kept in `localStorage` and moved into the account at sign-in.
-- Guest checkout is unchanged. Orders placed while signed in are private to
-  that account; the confirmation page reads them with the customer's cookie.
+- Signed in, checkout fills in a saved address and bike, and can save a new
+  address. Orders themselves go to WhatsApp and aren't kept in the account.
 
 Nothing extra to configure here: the route handlers use the same
 `NEXT_PUBLIC_API_BASE_URL`. On the backend, set the email variables and
@@ -205,8 +203,21 @@ come from the product, so they're never typed twice. A chapter whose photos
 are missing is skipped rather than shown empty. The newest published launch
 is shown as the New drop banner on the home page.
 
-## What's not built yet
+## Ordering on WhatsApp
 
-Real M-Pesa payment is Phase 4–5 — checkout records the chosen
-payment method, but doesn't take payment online yet. See
-`throttle-pitstop-build-plan.md`.
+Orders are placed on WhatsApp, not stored on the site. At checkout the
+customer fills in their name, phone, delivery address, bike (optional),
+notes and how they'd like to pay; "Send order on WhatsApp" opens WhatsApp to
+the shop's number (`SHOP_WHATSAPP` in `src/lib/shop.js`) with the order
+written out: each item with its quantity, price and a link to its page, the
+total, and the details. The customer presses send; staff confirm stock,
+delivery and payment in the chat. The message is built in
+`src/lib/whatsappOrder.js`.
+
+Catalogue products (`catalogue_only`: the Axor helmets and the Future Eyes
+catalogue lights) can't go in the bag; their pages have an "Order on
+WhatsApp" button instead. For helmets the message asks for size and colour.
+
+Stock on the site doesn't change when someone orders: staff update it in
+Django admin. Online M-Pesa payment isn't built; staff send payment details
+in the chat.
