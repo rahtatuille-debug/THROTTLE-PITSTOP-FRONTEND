@@ -27,11 +27,21 @@ export default function Header() {
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [overDark, setOverDark] = useState(false);
 
   // Every page opens on a dark banner, so the header starts transparent
-  // with light text and turns solid white once the page scrolls.
+  // with light text and turns solid white once the page scrolls; over a
+  // night-styled section it turns dark glass instead.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40);
+      // What sits under the bar, looking past the header itself (it's taller
+      // than 72px before it collapses).
+      const below = document
+        .elementsFromPoint(window.innerWidth / 2, 72)
+        .find((el) => !el.closest("header"));
+      setOverDark(Boolean(below?.closest(".night")));
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -49,25 +59,29 @@ export default function Header() {
   }, [menuOpen, cartOpen]);
 
   const solid = scrolled && !menuOpen;
+  // Dark text on the white bar; light text when transparent or over night sections.
+  const darkText = solid && !overDark;
 
   return (
     <>
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${
-          solid
-            ? "bg-white/85 backdrop-blur-xl shadow-[0_10px_40px_-20px_rgba(0,0,0,0.35)]"
-            : "bg-transparent"
+          !solid
+            ? "bg-transparent"
+            : overDark
+              ? "bg-[#07090c]/75 backdrop-blur-xl shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)]"
+              : "bg-white/85 backdrop-blur-xl shadow-[0_10px_40px_-20px_rgba(0,0,0,0.35)]"
         }`}
       >
         {/* Info bar - collapses away once scrolled */}
         <div
-          className={`overflow-hidden bg-throttle-orange text-white transition-all duration-500 ${
+          className={`overflow-hidden bg-throttle-orange text-throttle-ink transition-all duration-500 ${
             solid ? "max-h-0" : "max-h-10"
           }`}
         >
           <div className="max-w-7xl mx-auto px-6 h-9 flex items-center justify-between font-body text-[11px] font-medium uppercase tracking-[0.18em]">
             <span><span className="sm:hidden">Mon – Sat · 9 – 6</span><span className="hidden sm:inline">Open Mon – Sat · 9 AM – 6 PM</span></span>
-            <a href={phoneHref(SHOP_PHONES[0])} className="hidden sm:inline-flex items-center gap-2 hover:text-throttle-ink transition-colors">
+            <a href={phoneHref(SHOP_PHONES[0])} className="hidden sm:inline-flex items-center gap-2 underline-offset-4 hover:underline">
               <PhoneIcon className="w-3.5 h-3.5" />
               {SHOP_PHONES[0]}
             </a>
@@ -95,7 +109,7 @@ export default function Header() {
 
           <nav
             className={`hidden md:flex items-center gap-10 font-body text-[13px] font-semibold uppercase tracking-[0.16em] transition-colors duration-500 ${
-              solid ? "text-throttle-ink" : "text-white"
+              darkText ? "text-throttle-ink" : "text-white"
             }`}
           >
             {NAV_LINKS.map((link) => (
@@ -114,7 +128,7 @@ export default function Header() {
             <button
               onClick={() => setCartOpen(true)}
               className={`group relative flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-300 ${
-                solid
+                darkText
                   ? "text-throttle-ink hover:bg-throttle-ink hover:text-white"
                   : "text-white hover:bg-white hover:text-throttle-ink"
               }`}
@@ -135,7 +149,7 @@ export default function Header() {
             <button
               onClick={() => setMenuOpen((open) => !open)}
               className={`md:hidden flex h-11 w-11 flex-col items-center justify-center gap-1.5 ${
-                solid ? "text-throttle-ink" : "text-white"
+                darkText ? "text-throttle-ink" : "text-white"
               }`}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}

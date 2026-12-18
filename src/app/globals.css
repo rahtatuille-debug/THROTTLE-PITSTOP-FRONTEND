@@ -60,8 +60,9 @@ textarea:focus-visible {
     @apply animate-shine;
   }
 
+  /* Ink on orange: white on #F58021 is only 2.6:1, ink is 7.9:1 (WCAG AA). */
   .btn-primary {
-    @apply btn bg-throttle-orange text-white hover:bg-throttle-orange-dark
+    @apply btn bg-throttle-orange text-throttle-ink hover:bg-throttle-orange-light
       shadow-[0_10px_30px_-10px_rgba(245,128,33,0.7)]
       hover:shadow-[0_16px_40px_-10px_rgba(245,128,33,0.9)] hover:-translate-y-0.5;
   }
@@ -175,6 +176,24 @@ textarea:focus-visible {
   -webkit-mask-image: radial-gradient(ellipse at 60% 40%, black 30%, transparent 75%);
 }
 
+/*
+  Home hero video frame (HERO_MEDIA.layout): below 1024px the video fills the top
+  of the screen and fades out at the bottom, above the headline; on desktop it
+  fills the right and fades out at the left, behind the headline.
+*/
+@media (max-width: 1023px) {
+  .hero-frame-top {
+    mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+  }
+}
+@media (min-width: 1024px) {
+  .hero-frame-right {
+    mask-image: linear-gradient(to right, transparent 0%, black 30%, black 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 30%, black 100%);
+  }
+}
+
 /* Diagonal racing stripes */
 .stripes {
   background-image: repeating-linear-gradient(
@@ -278,4 +297,164 @@ textarea:focus-visible {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Night city (dark sections, and Night-ride mode later) ----------
+   Near-black with a faint blue-grey city haze, orange and cool-blue glow
+   accents and soft bloom on key headings. Text on these backgrounds stays
+   white or white/70+ for WCAG AA contrast. */
+.night {
+  background-color: #07090c;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 15% 0%, rgba(98, 120, 150, 0.16), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 100% 100%, rgba(245, 128, 33, 0.09), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(70, 130, 200, 0.07), transparent 60%);
+}
+
+.bloom {
+  text-shadow: 0 0 28px rgba(220, 232, 255, 0.22);
+}
+
+.bloom-orange {
+  text-shadow: 0 0 30px rgba(255, 102, 0, 0.45), 0 0 2px rgba(255, 150, 70, 0.4);
+}
+
+.glow-orange {
+  box-shadow: 0 0 0 1px rgba(255, 128, 33, 0.45), 0 10px 32px -8px rgba(255, 102, 0, 0.6);
+}
+
+.glow-cool {
+  box-shadow: 0 0 0 1px rgba(140, 170, 210, 0.16), 0 14px 40px -18px rgba(90, 140, 210, 0.45);
+}
+
+/* Hairline that glows orange at one end and cool blue at the other */
+.glow-edge {
+  position: relative;
+}
+
+.glow-edge::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 102, 0, 0), rgba(255, 102, 0, 0.7) 30%, rgba(150, 185, 230, 0.5) 70%, rgba(150, 185, 230, 0));
+}
+
+/* Glossy dark card with a light sweep on hover (product cards in dark sections) */
+.card-night {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #1b1e23 0%, #0e1013 60%, #0a0b0d 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 20px 40px -24px rgba(0, 0, 0, 0.9);
+  transition: box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card-night::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.13) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card-night:hover,
+.card-night:focus-within {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px rgba(255, 128, 33, 0.35), 0 24px 48px -22px rgba(255, 102, 0, 0.35);
+}
+
+.card-night:hover::after,
+.card-night:focus-within::after {
+  transform: translateX(120%);
+}
+
+/* ---------- Cinematic hero (components/home/Hero.js) ----------
+   Lines and buttons wait (hidden) only when JS runs, and play once the intro
+   has gone (.is-started), so the copy is never lost without scripts. */
+.js .hero-cinematic .hero-line {
+  transform: translateY(110%);
+}
+
+.js .hero-cinematic .hero-fade {
+  opacity: 0;
+}
+
+.hero-cinematic.is-started .hero-line {
+  animation: rise-in 1s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both;
+}
+
+.hero-cinematic.is-started .hero-fade {
+  animation: fade-up 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both;
+}
+
+.letterbox {
+  display: none;
+}
+
+.js .letterbox {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  height: 12vh;
+  background: #000;
+  transition: transform 1.5s cubic-bezier(0.7, 0, 0.2, 1) 0.15s;
+}
+
+.letterbox-top {
+  top: 0;
+  transform-origin: top;
+}
+
+.letterbox-bottom {
+  bottom: 0;
+  transform-origin: bottom;
+}
+
+.hero-cinematic.is-started .letterbox {
+  transform: scaleY(0);
+}
+
+.hero-grain::before {
+  opacity: 0.06;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(110%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain::before {
+    display: none;
+  }
+
+  .js .letterbox {
+    display: none;
+  }
+
+  .js .hero-cinematic .hero-line,
+  .js .hero-cinematic .hero-fade {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Long-exposure light trails (components/LightStreaks.js) */
+.light-trail {
+  animation: light-trail 8s linear infinite;
+}
+
+@keyframes light-trail {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(260%); }
 }

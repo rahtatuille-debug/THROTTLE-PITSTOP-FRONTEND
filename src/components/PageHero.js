@@ -4,7 +4,7 @@
  */
 export default function PageHero({ eyebrow, title, accent, children, watermark, compactMobile = false }) {
   return (
-    <section className="relative overflow-hidden bg-throttle-ink text-white grain">
+    <section className="night relative overflow-hidden text-white grain">
       <div className="absolute inset-0 grid-lines" aria-hidden="true" />
       <div
         className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-throttle-orange/25 blur-[120px]"

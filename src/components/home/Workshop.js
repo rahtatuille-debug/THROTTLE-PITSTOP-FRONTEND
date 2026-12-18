@@ -22,7 +22,7 @@ const PROMISES = [
 
 export default function Workshop() {
   return (
-    <section className="relative overflow-hidden bg-throttle-ink text-white grain">
+    <section className="night glow-edge relative overflow-hidden text-white grain">
       <div className="absolute inset-0 grid-lines" aria-hidden="true" />
       <div className="absolute -left-32 top-1/3 h-[30rem] w-[30rem] rounded-full bg-throttle-orange/15 blur-[140px]" aria-hidden="true" />
 
@@ -49,7 +49,7 @@ export default function Workshop() {
             <Reveal key={title} delay={i * 120}>
               <div className="group relative flex flex-col gap-4 sm:flex-row sm:gap-8 overflow-hidden border border-white/10 bg-white/[0.02] p-8 md:p-10 transition-all duration-500 hover:border-throttle-orange/60 hover:bg-white/[0.04]">
                 <span className="absolute left-0 top-0 h-full w-1 origin-top scale-y-0 bg-throttle-orange transition-transform duration-500 group-hover:scale-y-100" aria-hidden="true" />
-                <span className="font-display text-6xl leading-none text-white/10 transition-colors duration-500 group-hover:text-throttle-orange">
+                <span aria-hidden="true" className="font-display text-6xl leading-none text-white/10 transition-colors duration-500 group-hover:text-throttle-orange">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <div>

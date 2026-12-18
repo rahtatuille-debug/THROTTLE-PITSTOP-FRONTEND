@@ -4,10 +4,14 @@ import { formatKES } from "@/lib/format";
 import ProductPlaceholder from "@/components/ProductPlaceholder";
 import { ArrowUpRight } from "@/components/Icons";
 
-export default function ProductCard({ product }) {
+// tone="night": the glossy dark card with a light sweep on hover, for dark
+// sections. The photo sits on a lit "plinth" so white-background product shots
+// still look at home.
+export default function ProductCard({ product, tone = "light" }) {
+  const night = tone === "night";
   return (
-    <Link href={`/shop/${product.slug}`} className="group block">
-      <div className="relative aspect-[4/5] overflow-hidden bg-throttle-cream">
+    <Link href={`/shop/${product.slug}`} className={`group block ${night ? "card-night p-3 sm:p-4" : ""}`}>
+      <div className={`relative aspect-[4/5] overflow-hidden ${night ? "bg-[radial-gradient(ellipse_at_50%_35%,#f4f2ef_0%,#d9d6d1_70%,#bdb9b3_100%)]" : "bg-throttle-cream"}`}>
         {product.primary_image ? (
           <Image
             src={product.primary_image}
@@ -43,11 +47,11 @@ export default function ProductCard({ product }) {
         )}
       </div>
 
-      <div className="pt-4 flex flex-wrap flex-col gap-2 sm:pt-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-        <h3 className="font-body text-sm sm:text-base font-semibold text-throttle-ink leading-snug transition-colors group-hover:text-throttle-orange">
+      <div className={`pt-4 flex flex-wrap flex-col gap-2 sm:pt-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4 ${night ? "px-1 pb-1" : ""}`}>
+        <h3 className={`font-body text-sm sm:text-base font-semibold leading-snug transition-colors group-hover:text-throttle-orange ${night ? "text-white" : "text-throttle-ink"}`}>
           {product.name}
         </h3>
-        <p className="font-display text-2xl tracking-wide text-throttle-ink whitespace-nowrap leading-none pt-0.5">
+        <p className={`font-display text-2xl tracking-wide whitespace-nowrap leading-none pt-0.5 ${night ? "text-white" : "text-throttle-ink"}`}>
           {product.price == null ? "Enquire" : formatKES(product.price)}
         </p>
       </div>

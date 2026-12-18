@@ -12,7 +12,7 @@ const EXPLORE_LINKS = [
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-throttle-ink text-white grain">
+    <footer className="night glow-edge relative overflow-hidden text-white grain">
       <div className="h-1.5 stripes" aria-hidden="true" />
       <div
         className="absolute left-1/2 top-0 h-80 w-[40rem] -translate-x-1/2 rounded-full bg-throttle-orange/15 blur-[140px]"
@@ -33,7 +33,7 @@ export default function Footer() {
           </div>
 
           <div className="md:col-span-3 font-body text-sm">
-            <h4 className="eyebrow mb-6">Visit</h4>
+            <h3 className="eyebrow mb-6">Visit</h3>
             <address className="not-italic text-white/80 space-y-1">
               {SHOP_LOCATION.map((line) => (
                 <p key={line}>{line}</p>
@@ -42,7 +42,7 @@ export default function Footer() {
             <div className="mt-6 space-y-3">
               {SHOP_HOURS.map(({ days, time }) => (
                 <p key={days} className="text-white/80">
-                  <span className="block text-[11px] uppercase tracking-[0.16em] text-white/45">{days}</span>
+                  <span className="block text-[11px] uppercase tracking-[0.16em] text-white/65">{days}</span>
                   {time}
                 </p>
               ))}
@@ -50,7 +50,7 @@ export default function Footer() {
           </div>
 
           <div className="md:col-span-2 font-body text-sm">
-            <h4 className="eyebrow mb-6">Call</h4>
+            <h3 className="eyebrow mb-6">Call</h3>
             <ul className="space-y-3">
               {SHOP_PHONES.map((phone) => (
                 <li key={phone}>
@@ -63,7 +63,7 @@ export default function Footer() {
           </div>
 
           <div className="md:col-span-2 font-body text-sm">
-            <h4 className="eyebrow mb-6">Explore</h4>
+            <h3 className="eyebrow mb-6">Explore</h3>
             <ul className="space-y-3">
               {EXPLORE_LINKS.map((link) => (
                 <li key={link.href}>
@@ -85,7 +85,7 @@ export default function Footer() {
           THROTTLE PITSTOP
         </p>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 font-body text-xs text-white/40 md:flex-row md:items-center md:justify-between">
+        <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 font-body text-xs text-white/65 md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} Throttle Pitstop. All rights reserved.</p>
           <p className="uppercase tracking-[0.2em]">Anwar Center · Karen · Nairobi</p>
         </div>

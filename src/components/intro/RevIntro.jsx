@@ -477,7 +477,7 @@ export default function RevIntro() {
       <div className="pointer-events-none absolute inset-0 grid-lines opacity-50" aria-hidden="true" />
 
       <div ref={stageRef} className="relative flex h-full flex-col items-center justify-between px-6 py-8 md:py-10">
-        <Image src="/logo-mark.png" alt="Throttle Pitstop" width={595} height={408} priority className="h-auto w-[88px] md:w-[112px]" />
+        <Image src="/logo-mark.png" alt="Throttle Pitstop" width={595} height={408} sizes="112px" priority className="h-auto w-[88px] md:w-[112px]" />
         <h2 id="rev-intro-title" className="sr-only">Rev to enter Throttle Pitstop</h2>
 
         <div ref={gaugeRef} className="relative aspect-square w-[min(84vw,54vh,460px)]">
