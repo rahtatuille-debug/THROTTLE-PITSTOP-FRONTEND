@@ -1,5 +1,5 @@
 import Link from "next/link";
-import RevGauge from "@/components/home/RevGauge";
+import HeroVideo from "@/components/home/HeroVideo";
 import { ArrowRight } from "@/components/Icons";
 
 const HERO_LINES = [
@@ -24,10 +24,12 @@ const STREAKS = [
 
 export default function Hero() {
   return (
-    <section data-loading-hero className="relative isolate overflow-hidden bg-throttle-ink text-white grain min-h-[100svh] flex items-center">
+    <section data-loading-hero className="relative isolate overflow-hidden bg-throttle-ink text-white grain min-h-[100svh] flex items-end lg:items-center">
       <div className="absolute inset-0 grid-lines" aria-hidden="true" />
       <div className="absolute -right-40 top-1/4 h-[36rem] w-[36rem] rounded-full bg-throttle-orange/20 blur-[160px]" aria-hidden="true" />
       <div className="absolute -left-40 -bottom-40 h-96 w-96 rounded-full bg-white/5 blur-[120px]" aria-hidden="true" />
+
+      <HeroVideo />
 
       {STREAKS.map((s) => (
         <span
@@ -47,8 +49,8 @@ export default function Hero() {
         THROTTLE
       </span>
 
-      <div className="relative z-10 max-w-7xl mx-auto w-full px-6 pt-36 pb-24 md:pt-40 grid grid-cols-1 lg:grid-cols-12 items-center gap-14">
-        <div className="lg:col-span-7">
+      <div className="relative z-10 max-w-7xl mx-auto w-full px-6 pt-[52svh] pb-16 lg:pt-40 lg:pb-24 grid grid-cols-1 lg:grid-cols-12 items-center gap-14">
+        <div className="lg:col-span-6">
           <p className="eyebrow animate-fade-up">Anwar Center · Karen · Nairobi</p>
 
           <h1 className="display-xl mt-6">
@@ -87,10 +89,6 @@ export default function Hero() {
               </div>
             ))}
           </dl>
-        </div>
-
-        <div className="lg:col-span-5 animate-fade-up [animation-delay:300ms]">
-          <RevGauge className="mx-auto w-full max-w-[26rem] lg:max-w-none" />
         </div>
       </div>
 

@@ -175,6 +175,21 @@ textarea:focus-visible {
   -webkit-mask-image: radial-gradient(ellipse at 60% 40%, black 30%, transparent 75%);
 }
 
+/*
+  Home hero video: fades into the ink background at the bottom on phones
+  (copy sits below the helmet) and at the left on desktop (copy sits beside it).
+*/
+.hero-video {
+  mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+}
+@media (min-width: 1024px) {
+  .hero-video {
+    mask-image: linear-gradient(to right, transparent 0%, black 30%, black 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 30%, black 100%);
+  }
+}
+
 /* Diagonal racing stripes */
 .stripes {
   background-image: repeating-linear-gradient(
