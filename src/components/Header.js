@@ -5,8 +5,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
 import CartDrawer from "@/components/CartDrawer";
-import { BagIcon, PhoneIcon } from "@/components/Icons";
+import { BagIcon, PhoneIcon, UserIcon } from "@/components/Icons";
 import { SHOP_PHONES, phoneHref } from "@/lib/shop";
 
 const NAV_LINKS = [
@@ -24,6 +25,9 @@ function isActive(pathname, href) {
 export default function Header() {
   const pathname = usePathname();
   const { itemCount } = useCart();
+  const { signedIn, user } = useAuth();
+  const accountHref = signedIn ? "/account" : "/account/login";
+  const accountLabel = signedIn ? "Your account" : "Sign in";
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -125,6 +129,22 @@ export default function Header() {
           </nav>
 
           <div className="relative z-10 flex items-center gap-2 md:gap-4">
+            <Link
+              href={accountHref}
+              aria-label={accountLabel}
+              title={signedIn && user?.first_name ? `Signed in as ${user.first_name}` : accountLabel}
+              aria-current={pathname.startsWith("/account") ? "page" : undefined}
+              className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-300 ${
+                darkText
+                  ? "text-throttle-ink hover:bg-throttle-ink hover:text-white"
+                  : "text-white hover:bg-white hover:text-throttle-ink"
+              }`}
+            >
+              <UserIcon className="w-5 h-5" />
+              {signedIn && (
+                <span className="absolute bottom-2 right-2 h-2 w-2 rounded-full bg-throttle-orange ring-2 ring-white" aria-hidden="true" />
+              )}
+            </Link>
             <button
               onClick={() => setCartOpen(true)}
               className={`group relative flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-300 ${
@@ -169,7 +189,7 @@ export default function Header() {
         }`}
         aria-hidden={!menuOpen}
       >
-        <nav className="relative z-10 flex h-full flex-col justify-center px-8">
+        <nav className="relative z-10 flex h-full flex-col justify-center overflow-y-auto px-8 pb-10 pt-28">
           {NAV_LINKS.map((link, i) => (
             <Link
               key={link.href}
@@ -183,7 +203,18 @@ export default function Header() {
               {link.label}
             </Link>
           ))}
-          <div className="mt-12 space-y-2 font-body text-sm text-white/60">
+          <Link
+            href={accountHref}
+            tabIndex={menuOpen ? 0 : -1}
+            className={`mt-8 inline-flex items-center gap-3 font-body text-sm font-semibold uppercase tracking-[0.16em] transition-all duration-500 ${
+              pathname.startsWith("/account") ? "text-throttle-orange" : "text-white hover:text-throttle-orange"
+            } ${menuOpen ? "translate-x-0 opacity-100" : "-translate-x-8 opacity-0"}`}
+            style={{ transitionDelay: menuOpen ? `${200 + NAV_LINKS.length * 60}ms` : "0ms" }}
+          >
+            <UserIcon className="w-5 h-5 text-throttle-orange" />
+            {signedIn ? "Your account" : "Sign in / Create account"}
+          </Link>
+          <div className="mt-10 space-y-2 font-body text-sm text-white/60">
             {SHOP_PHONES.map((phone) => (
               <a key={phone} href={phoneHref(phone)} tabIndex={menuOpen ? 0 : -1} className="flex items-center gap-3 hover:text-throttle-orange">
                 <PhoneIcon className="w-4 h-4 text-throttle-orange" />
