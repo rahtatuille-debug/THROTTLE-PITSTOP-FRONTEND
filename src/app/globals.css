@@ -177,14 +177,14 @@ textarea:focus-visible {
 }
 
 /*
-  Home hero video frame (HERO_MEDIA.layout): below 1024px the video fills the top
-  of the screen and fades out at the bottom, above the headline; on desktop it
-  fills the right and fades out at the left, behind the headline.
+  Home hero video frame (HERO_MEDIA.layout): below 1024px the video is a band
+  across the middle of the screen that fades out at the top and bottom, above
+  the text; on desktop it fills the right and fades out at the left, behind it.
 */
 @media (max-width: 1023px) {
   .hero-frame-top {
-    mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 70%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 70%, transparent 100%);
   }
 }
 @media (min-width: 1024px) {

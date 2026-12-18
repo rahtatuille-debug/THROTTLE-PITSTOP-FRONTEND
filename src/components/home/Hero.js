@@ -14,12 +14,6 @@ import { HERO_MEDIA } from "@/lib/media";
 import { isSoundOn, onSoundChange, setSoundOn } from "@/lib/sound";
 import useIntroDone from "@/lib/useIntroDone";
 
-const LINES = [
-  { text: "GEAR THAT", className: "text-white" },
-  { text: "EARNS ITS", className: "text-outline text-white" },
-  { text: "KEEP", className: "text-throttle-orange bloom-orange" },
-];
-
 const FADE_MS = 700;
 const PHONE_QUERY = "(max-width: 767px)";
 
@@ -44,12 +38,16 @@ function HeroStill({ src, srcMobile, alt, priority = false }) {
 
 // Where the video sits (see HERO_MEDIA.layout). Phones and tablets held
 // upright use the phone framing; the desktop framing starts at 1024px. The
-// frame classes in globals.css fade its edge into the background.
+// frame classes in globals.css fade its edges into the background. Both keep
+// the subject around the middle of the screen, clear of the header. On phones
+// the "top" frame fills the space between the header and the text, whatever
+// the screen's height, and tucks a little under the text.
+const PHONE_TOP = HERO_MEDIA.layout.phone === "top";
 const FRAME = [
-  HERO_MEDIA.layout.phone === "top" ? "hero-frame-top inset-x-0 top-0 h-[60svh]" : "inset-0",
+  PHONE_TOP ? "hero-frame-top relative min-h-[34svh] flex-1 -mb-[5svh]" : "absolute inset-0",
   HERO_MEDIA.layout.desktop === "right"
-    ? "hero-frame-right lg:inset-y-0 lg:left-[18%] lg:right-0 lg:h-auto lg:w-auto"
-    : "lg:inset-0 lg:h-auto lg:w-auto",
+    ? "hero-frame-right lg:absolute lg:inset-auto lg:top-24 lg:bottom-0 lg:left-[18%] lg:right-0 lg:mb-0 lg:min-h-0"
+    : "lg:absolute lg:inset-0 lg:mb-0 lg:min-h-0",
 ].join(" ");
 
 export default function Hero() {
@@ -192,13 +190,13 @@ export default function Hero() {
   return (
     <section
       ref={sectionRef}
-      className={`hero-cinematic night relative isolate flex min-h-[100svh] items-end overflow-hidden bg-throttle-ink text-white ${
-        HERO_MEDIA.layout.phone === "top" ? "pt-[48svh] lg:pt-40" : "pt-36 md:pt-40"
+      className={`hero-cinematic night relative isolate flex min-h-[100svh] overflow-hidden bg-throttle-ink text-white ${
+        PHONE_TOP ? "flex-col pt-24 lg:flex-row lg:items-end lg:pt-40" : "items-end pt-36 md:pt-40"
       } ${started ? "is-started" : ""}`}
       style={HERO_MEDIA.posterMobile ? undefined : { "--hero-focus": HERO_MEDIA.phoneFocus }}
     >
       {/* Poster first (the page's first paint), video fades in over it once it plays */}
-      <div className={`absolute ${FRAME}`}>
+      <div className={FRAME}>
         <HeroStill src={HERO_MEDIA.poster} srcMobile={HERO_MEDIA.posterMobile} alt={HERO_MEDIA.posterAlt} priority />
         {still && HERO_MEDIA.end && <HeroStill src={HERO_MEDIA.end} srcMobile={HERO_MEDIA.endMobile} alt="" />}
         <video
@@ -214,8 +212,9 @@ export default function Hero() {
         />
       </div>
 
-      {/* Legibility: a dark fall-off at the bottom and a little at the top for the header */}
-      <div className="absolute inset-0 bg-gradient-to-t from-throttle-ink via-throttle-ink/55 to-transparent" aria-hidden="true" />
+      {/* Legibility: a dark fall-off behind the text at the bottom (lower on
+          phones, where the subject sits mid-screen) and a little at the top for the header */}
+      <div className="absolute inset-0 bg-gradient-to-t from-throttle-ink from-15% via-throttle-ink/40 via-35% to-transparent to-60% lg:from-0% lg:via-throttle-ink/55 lg:via-50% lg:to-100%" aria-hidden="true" />
       <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-throttle-ink/70 to-transparent" aria-hidden="true" />
       <div className="hero-grain grain absolute inset-0" aria-hidden="true" />
 
@@ -223,24 +222,14 @@ export default function Hero() {
       <div className="letterbox letterbox-top" aria-hidden="true" />
       <div className="letterbox letterbox-bottom" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-20 md:pb-32">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-10 md:pb-32">
         <p className="hero-fade eyebrow" style={{ "--d": "200ms" }}>Anwar Centre · Karen · Nairobi</p>
-        <h1
-          className="mt-4 font-display uppercase md:mt-5 leading-[0.86] tracking-wide"
-          style={{ fontSize: "clamp(3.4rem, min(18vw, 13svh), 11.5rem)" }}
-        >
-          {LINES.map((line, i) => (
-            <span key={line.text} className="block overflow-hidden pb-[0.04em]">
-              <span className={`hero-line block ${line.className}`} style={{ "--d": `${350 + i * 160}ms` }}>
-                {line.text}
-              </span>
-            </span>
-          ))}
-        </h1>
-        <p className="hero-fade mt-4 max-w-md font-body md:mt-6 text-base leading-relaxed text-white/75 md:text-lg" style={{ "--d": "900ms" }}>
+        {/* The page's main heading, for screen readers and search engines; the helmet is the visual headline */}
+        <h1 className="sr-only">Throttle Pitstop: motorcycle gear and workshop in Karen, Nairobi</h1>
+        <p className="hero-fade mt-4 max-w-md font-body md:mt-5 text-base leading-relaxed text-white/75 md:text-lg" style={{ "--d": "500ms" }}>
           Riding gear and a workshop for Nairobi riders, all at one stop in Karen.
         </p>
-        <div className="hero-fade mt-6 flex flex-wrap gap-3 md:mt-8 md:gap-4" style={{ "--d": "1050ms" }}>
+        <div className="hero-fade mt-6 flex flex-wrap gap-3 md:mt-8 md:gap-4" style={{ "--d": "650ms" }}>
           <Link href="/shop" className="btn-primary glow-orange whitespace-nowrap px-4 py-3.5 text-xs tracking-[0.12em] md:px-8 md:py-4 md:text-sm md:tracking-[0.14em]">
             Shop gear <ArrowRight />
           </Link>
@@ -256,7 +245,7 @@ export default function Hero() {
           type="button"
           onClick={() => setSoundOn(!soundOn)}
           className="hero-fade absolute bottom-6 left-6 z-20 flex items-center gap-2 font-body text-[11px] font-semibold uppercase tracking-[0.25em] text-white/70 transition-colors hover:text-white focus:outline-none focus-visible:text-white focus-visible:underline md:left-8"
-          style={{ "--d": "1300ms" }}
+          style={{ "--d": "900ms" }}
         >
           <SoundBars on={soundOn} />
           {soundOn ? "Sound off" : "Sound on"}
@@ -264,7 +253,7 @@ export default function Hero() {
       )}
 
       {/* Slow scroll cue */}
-      <div className="hero-fade absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 md:flex" style={{ "--d": "1500ms" }} aria-hidden="true">
+      <div className="hero-fade absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 md:flex" style={{ "--d": "1000ms" }} aria-hidden="true">
         <span className="font-body text-[10px] uppercase tracking-mega text-white/45">Scroll</span>
         <span className="h-10 w-px overflow-hidden bg-white/15">
           <span className="block h-1/2 w-full bg-throttle-orange animate-scroll-line" />
