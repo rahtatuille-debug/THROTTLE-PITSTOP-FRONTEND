@@ -123,13 +123,14 @@ Film or pick it **16:9 landscape**, 1920×1080 or larger, under 6 MB at
 
 **Framing** is set in `HERO_MEDIA` in `src/lib/media.js`:
 
-- `layout.desktop`: `"right"` (the video fills the right of the screen and
-  fades out behind the headline; best for one subject such as a helmet; keep
-  it in the middle or right of the frame) or `"full"` (edge to edge; keep the
-  subject right of centre). The desktop framing starts at 1024px wide.
-- `layout.phone`: `"top"` (the video fills the top 60% of the screen with
-  the headline below; used on phones and tablets held upright) or `"full"`
-  (behind the headline).
+- `layout.desktop`: `"right"` (the video fills the right of the screen below
+  the header and fades out behind the text; best for one subject such as a
+  helmet; keep it in the middle or right of the frame) or `"full"` (edge to
+  edge; keep the subject right of centre). The desktop framing starts at
+  1024px wide.
+- `layout.phone`: `"top"` (the video fills the space between the header and
+  the text, so the subject sits mid-screen on any phone; used on phones and
+  tablets held upright) or `"full"` (behind the text).
 - `phoneFocus`: which part of the landscape frame phones keep, as CSS
   `object-position` (`"60% 50%"` = a little right of centre). Phones see
   roughly the middle 40% of the frame's width, so check the subject fits.
