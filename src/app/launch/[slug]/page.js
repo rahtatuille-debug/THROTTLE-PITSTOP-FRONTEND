@@ -1,7 +1,7 @@
 // A product launch page, built in Django admin (Launches) and told in
 // chapters as you scroll: the opening, then whatever chapters staff add, in
-// their order, then the buy section. Price and stock come live from the
-// product. A chapter whose photos haven't been added yet is skipped, never
+// their order, then the buy section. Price and stock come from the product
+// (refreshed every minute, see lib/api.js). A chapter whose photos haven't been added yet is skipped, never
 // shown half-empty.
 
 import Image from "next/image";

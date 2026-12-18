@@ -3,19 +3,29 @@ const DEFAULT_API_BASE_URL = process.env.NODE_ENV === "production"
   : "http://localhost:8000/api";
 export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_BASE_URL).replace(/\/+$/, "");
 
+// How long the server keeps a copy of public catalogue data (products,
+// categories, launches) before asking the backend again. Pages then load from
+// that copy instead of waiting on the backend (which can take 30 s or more to
+// wake on Render's free plan); an admin edit shows within this many seconds.
+// Stock is still checked live when an order is placed.
+export const CATALOGUE_CACHE_SECONDS = 60;
+
 /**
  * Thin fetch wrapper for the Django API. Throws on non-2xx so callers
  * can decide how to handle errors (show empty state, log, etc.)
+ *
+ * Pass `cacheFor` (seconds) only for public, read-only data. Everything else
+ * (orders, anything sent with a sign-in token) always goes to the backend.
  */
-async function apiFetch(path, options = {}) {
+async function apiFetch(path, { cacheFor, ...options } = {}) {
+  const cacheable = cacheFor && !options.method && !options.headers?.Authorization;
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
       ...options.headers,
     },
-    // Product data changes when you edit it in admin - don't cache stale results
-    cache: "no-store",
+    ...(cacheable ? { next: { revalidate: cacheFor } } : { cache: "no-store" }),
   });
 
   if (!res.ok) {
@@ -40,15 +50,15 @@ async function apiFetch(path, options = {}) {
 
 export function getProducts(params = {}) {
   const query = new URLSearchParams(params).toString();
-  return apiFetch(`/products/${query ? `?${query}` : ""}`);
+  return apiFetch(`/products/${query ? `?${query}` : ""}`, { cacheFor: CATALOGUE_CACHE_SECONDS });
 }
 
 export function getProduct(slug) {
-  return apiFetch(`/products/${slug}/`);
+  return apiFetch(`/products/${slug}/`, { cacheFor: CATALOGUE_CACHE_SECONDS });
 }
 
 export function getCategories() {
-  return apiFetch(`/categories/`);
+  return apiFetch(`/categories/`, { cacheFor: CATALOGUE_CACHE_SECONDS });
 }
 
 export function createOrder(payload) {
@@ -71,9 +81,9 @@ export function getBookingOptions() {
 // Launch pages (managed in Django admin). Price and stock come from the
 // linked product in the same response.
 export function getLaunches() {
-  return apiFetch(`/launches/`);
+  return apiFetch(`/launches/`, { cacheFor: CATALOGUE_CACHE_SECONDS });
 }
 
 export function getLaunch(slug) {
-  return apiFetch(`/launches/${slug}/`);
+  return apiFetch(`/launches/${slug}/`, { cacheFor: CATALOGUE_CACHE_SECONDS });
 }
