@@ -6,7 +6,7 @@
 // can't play); the video only loads on screens that want motion. Footage paths
 // live in lib/media.js.
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "@/components/Icons";
@@ -21,6 +21,26 @@ const LINES = [
 ];
 
 const FADE_MS = 700;
+const PHONE_QUERY = "(max-width: 767px)";
+
+// The still under the video. With a phone poster, a <picture> lets the browser
+// download only the one that fits the screen.
+function HeroPoster() {
+  if (!HERO_MEDIA.posterMobile) {
+    return <Image src={HERO_MEDIA.poster} alt={HERO_MEDIA.posterAlt} fill priority sizes="100vw" className="object-cover" />;
+  }
+  const common = { alt: HERO_MEDIA.posterAlt, fill: true, priority: true, sizes: "100vw" };
+  const { props: { srcSet: desktop } } = getImageProps({ ...common, src: HERO_MEDIA.poster });
+  const { props: { srcSet: phone, ...rest } } = getImageProps({ ...common, src: HERO_MEDIA.posterMobile });
+  return (
+    <picture>
+      <source media="(min-width: 768px)" srcSet={desktop} sizes="100vw" />
+      <source media={PHONE_QUERY} srcSet={phone} sizes="100vw" />
+      {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from rest */}
+      <img {...rest} className="object-cover" />
+    </picture>
+  );
+}
 
 export default function Hero() {
   const sectionRef = useRef(null);
@@ -42,7 +62,7 @@ export default function Hero() {
     const saveData = navigator.connection?.saveData;
     if (!video || reduced || saveData || !started) return undefined;
 
-    const files = window.matchMedia("(max-width: 767px)").matches ? HERO_MEDIA.mobile : HERO_MEDIA.desktop;
+    const files = window.matchMedia(PHONE_QUERY).matches ? HERO_MEDIA.mobile : HERO_MEDIA.desktop;
     [["webm", "video/webm"], ["mp4", "video/mp4"]].forEach(([key, type]) => {
       if (!files[key]) return;
       const source = document.createElement("source");
@@ -145,14 +165,7 @@ export default function Hero() {
       className={`hero-cinematic night relative isolate flex min-h-[100svh] items-end overflow-hidden bg-throttle-ink pt-36 text-white md:pt-40 ${started ? "is-started" : ""}`}
     >
       {/* Poster first (the page's first paint), video fades in over it once it plays */}
-      <Image
-        src={HERO_MEDIA.poster}
-        alt={HERO_MEDIA.posterAlt}
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover"
-      />
+      <HeroPoster />
       <video
         ref={videoRef}
         className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${playing ? "opacity-100" : "opacity-0"}`}

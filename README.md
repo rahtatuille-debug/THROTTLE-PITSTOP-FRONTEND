@@ -96,15 +96,32 @@ running one, commit the new files and redeploy. Both scripts need `ffmpeg`.
 
 ### Home hero loop
 
+Desktops and phones can have different clips. Make the desktop one first:
+
 ```bash
-scripts/make-hero.sh path/to/clip.mp4 [start-seconds] [length=12] [poster-seconds=1]
+scripts/make-hero.sh path/to/landscape-clip.mp4 [start-seconds] [length=12] [poster-seconds=1]
 ```
 
-Writes `public/media/hero/`: `hero-1080.mp4` + `.webm` (desktop),
-`hero-720.mp4` + `.webm` (phones) and `hero-poster.jpg`. Use a steady,
-mostly dark 10–15 s shot that loops well; the headline sits on the left and
-bottom third, so keep the subject right of centre. Aim for under 6 MB at
-1080p (check with `ls -lh public/media/hero`).
+Writes `public/media/hero/`: `hero-1080.mp4` + `.webm`, `hero-720.mp4` +
+`.webm` and `hero-poster.jpg`. Film or pick it **16:9 landscape**, 1920×1080
+or larger: a steady, mostly dark 10–15 s shot that loops well. The headline
+sits on the left and bottom third, so keep the subject right of centre. Aim
+for under 6 MB at 1080p (check with `ls -lh public/media/hero`).
+
+Then, optionally, a separate clip for phones (screens under 768px wide):
+
+```bash
+scripts/make-hero.sh --phone path/to/portrait-clip.mp4 [start-seconds] [length=12] [poster-seconds=1] [focus=0.5]
+```
+
+Writes `hero-phone.mp4` + `.webm` (720×1280) and `hero-poster-phone.jpg`,
+and switches phones to them in `manifest.json`. Film it **9:16 portrait**
+(1080×1920 or larger, e.g. a phone held upright). On phones the headline and
+buttons cover the bottom two thirds, so keep the subject in the **top third**.
+A landscape clip works too: `focus` (0 = left, 1 = right) picks which slice
+is used. `scripts/make-hero.sh --no-phone` puts phones back on the desktop
+clip. Until a phone clip is made, phones get the desktop one cropped to the
+middle of the frame.
 
 ### Scroll is the throttle
 
@@ -124,8 +141,9 @@ load on phones. Keep the `lg` folder under about 6 MB.
 
 | Slot | Where it's set | Recommended |
 | --- | --- | --- |
-| Home hero video | `make-hero.sh` | Landscape source, 1920×1080 or larger, 10–15 s, 24–60 fps |
-| Home hero poster | `make-hero.sh` (taken from the clip) | 1920×1080 JPEG, ~200 KB |
+| Home hero video (desktop) | `make-hero.sh` | 16:9 landscape, 1920×1080 or larger, 10–15 s, 24–60 fps |
+| Home hero video (phones, optional) | `make-hero.sh --phone` | 9:16 portrait, 1080×1920 or larger, 10–15 s; subject in the top third |
+| Home hero posters | `make-hero.sh` (taken from each clip) | 1920×1080 and 720×1280 JPEG, ~200 KB and ~80 KB |
 | Scroll sequence | `make-frames.sh` | Landscape source, 1920×1080+, 4–8 s, steady camera |
 | Launch opening video | Admin → Launches → hero video (or link) | MP4 (H.264), 1920×1080, 8–15 s, under 8 MB, no important audio |
 | Launch opening image | Admin → Launches → hero image (or link) | 2400×1350 JPEG/WebP, dark, subject right of centre. Also the still behind the video, and the New drop banner image |
