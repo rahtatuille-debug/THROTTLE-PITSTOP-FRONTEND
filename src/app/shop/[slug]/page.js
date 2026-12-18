@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { getProduct } from "@/lib/catalogue";
 import { formatKES } from "@/lib/format";
 import AddToCartButton from "@/components/AddToCartButton";
+import WishlistButton from "@/components/WishlistButton";
 import ProductPlaceholder from "@/components/ProductPlaceholder";
 import { SHOP_PHONES, phoneHref } from "@/lib/shop";
 import { ShieldIcon, WalletIcon, WrenchIcon } from "@/components/Icons";
@@ -95,6 +96,7 @@ export default async function ProductPage({ params }) {
           </p>
 
           {!product.catalogue_only && <AddToCartButton product={product} />}
+          <WishlistButton product={product} variant="pill" className="mt-5" />
           {product.colourways?.length ? <AxorSpecifications product={product} /> : product.catalogue_only && (
             <a className="btn-primary mt-6" href={phoneHref(SHOP_PHONES[0])}>Call to enquire</a>
           )}

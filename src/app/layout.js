@@ -3,7 +3,9 @@ import "./globals.css";
 import RevIntro, { RevIntroBootstrap } from "@/components/intro/RevIntro";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
+import { WishlistProvider } from "@/context/WishlistContext";
 
 const bebasNeue = Bebas_Neue({
   weight: "400",
@@ -38,11 +40,15 @@ export default function RootLayout({ children }) {
       </head>
       <body className="font-body bg-white text-throttle-ink">
         <RevIntro />
-        <CartProvider>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-        </CartProvider>
+        <AuthProvider>
+          <WishlistProvider>
+            <CartProvider>
+              <Header />
+              <main>{children}</main>
+              <Footer />
+            </CartProvider>
+          </WishlistProvider>
+        </AuthProvider>
       </body>
     </html>
   );

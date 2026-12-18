@@ -1,6 +1,8 @@
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getOrder } from "@/lib/api";
+import { ACCESS_COOKIE } from "@/lib/session";
 import { formatKES } from "@/lib/format";
 import { SHOP_PHONES, phoneHref } from "@/lib/shop";
 import { ArrowRight, PhoneIcon } from "@/components/Icons";
@@ -23,9 +25,12 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function OrderConfirmationPage({ params }) {
+  // Orders placed from an account are private to it; the middleware has
+  // already refreshed the customer's access token for this page load.
+  const accessToken = cookies().get(ACCESS_COOKIE)?.value;
   let order;
   try {
-    order = await getOrder(params.id);
+    order = await getOrder(params.id, accessToken);
   } catch (err) {
     notFound();
   }
@@ -103,10 +108,15 @@ export default async function OrderConfirmationPage({ params }) {
           </div>
         </div>
 
-        <div className="mt-12 text-center">
+        <div className="mt-12 flex flex-wrap justify-center gap-4">
           <Link href="/shop" className="btn-dark">
             Keep shopping <ArrowRight />
           </Link>
+          {accessToken && (
+            <Link href={`/account/orders/${order.id}`} className="btn-ghost-dark">
+              Track in your account
+            </Link>
+          )}
         </div>
       </section>
     </>

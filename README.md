@@ -45,8 +45,12 @@ not a localhost address.
 - `/launch/[slug]` — Product launch pages, built in Django admin (Launches)
 - `/shop` — Full catalog grid with category filter sidebar
 - `/shop/[slug]` — Product detail page
-- `/checkout` — Guest checkout (name, phone, delivery address, payment method)
+- `/checkout` — Checkout as a guest or signed in (signed in: saved address
+  and bike fill in, and the order is kept in the account)
 - `/order-confirmation/[id]` — Order summary after checkout
+- `/account/login`, `/register`, `/forgot-password`, `/reset-password` — Sign in
+- `/account` — Overview, orders, workshop bookings (and `/account/bookings/new`),
+  garage, saved gear and details (profile, addresses, password, close account)
 - `/contact` — Phone numbers, opening hours, location
 - `/about` — Shop story, values and the gear range
 - `/services` — Workshop service menu and booking steps (edit the list in `src/lib/services.js`)
@@ -175,6 +179,35 @@ load on phones. Keep the `lg` folder under about 6 MB.
 Uploads only stay on a server with persistent media storage. Until the backend
 has one (see its README), paste a link to an image or video hosted elsewhere
 into the "or paste a link" field next to each upload.
+
+## Customer accounts
+
+Sign-in is email and password against the Django API, but the browser never
+talks to Django for account data and never sees a token:
+
+- `src/app/api/session/*` (sign in, sign up, sign out, password reset) and
+  `src/app/api/backend/[...path]` (the customer's own data) are route
+  handlers on this site. They call Django from the server and keep the JWTs
+  in two httpOnly cookies on the storefront's own domain: `tp_access`
+  (14 minutes) and `tp_refresh` (30 days). Cookies are `Secure` in
+  production and `SameSite=Lax`, and every non-GET call must come from this
+  site's own origin. This works in Safari, which blocks the cross-site
+  cookies a direct Vercel→Render setup would need.
+- The proxy passes through only an allowlist of paths (addresses, bikes,
+  bookings, wishlist, account orders, profile, password, close account,
+  and placing an order).
+- `src/middleware.js` refreshes an expired access token on page loads and
+  sends signed-out visitors from `/account/*` to `/account/login?next=…`.
+- `useAuth()` (`src/context/AuthContext.js`) gives client components the
+  signed-in customer; `useWishlist()` the saved gear. A guest's hearts are
+  kept in `localStorage` and moved into the account at sign-in.
+- Guest checkout is unchanged. Orders placed while signed in are private to
+  that account; the confirmation page reads them with the customer's cookie.
+
+Nothing extra to configure here: the route handlers use the same
+`NEXT_PUBLIC_API_BASE_URL`. On the backend, set the email variables and
+`FRONTEND_URL` (this site's address, for reset links). See the backend
+README.
 
 ## Launch pages
 

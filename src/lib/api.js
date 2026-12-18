@@ -1,7 +1,7 @@
 const DEFAULT_API_BASE_URL = process.env.NODE_ENV === "production"
   ? "https://throttle-pitstop-backend.onrender.com/api"
   : "http://localhost:8000/api";
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_BASE_URL).replace(/\/+$/, "");
+export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_BASE_URL).replace(/\/+$/, "");
 
 /**
  * Thin fetch wrapper for the Django API. Throws on non-2xx so callers
@@ -58,8 +58,14 @@ export function createOrder(payload) {
   });
 }
 
-export function getOrder(id) {
-  return apiFetch(`/orders/${id}/`);
+// Pass the signed-in customer's access token for orders placed from an
+// account: those are private to that account.
+export function getOrder(id, accessToken) {
+  return apiFetch(`/orders/${id}/`, accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {});
+}
+
+export function getBookingOptions() {
+  return apiFetch(`/bookings/options/`);
 }
 
 // Launch pages (managed in Django admin). Price and stock come from the
