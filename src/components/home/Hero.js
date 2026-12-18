@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "@/components/Icons";
 import { HERO_MEDIA } from "@/lib/media";
 import { isSoundOn, onSoundChange, setSoundOn } from "@/lib/sound";
-import useStarted from "@/lib/useStarted";
+import useIntroDone from "@/lib/useIntroDone";
 
 const LINES = [
   { text: "GEAR THAT", className: "text-white" },
@@ -57,8 +57,8 @@ export default function Hero() {
   const videoRef = useRef(null);
   const progressRef = useRef(null);
   const fadeRef = useRef(0);
-  // Opens the letterbox and reveals the headline once the page is on screen.
-  const started = useStarted();
+  // Hold the letterbox and type reveal until the rev-to-enter intro has gone.
+  const started = useIntroDone();
   const [playing, setPlaying] = useState(false);
   const [hasVideo, setHasVideo] = useState(false);
   const [soundOn, setSoundState] = useState(false);
@@ -66,7 +66,8 @@ export default function Hero() {
   const [still, setStill] = useState(false);
 
   // Load and play the loop: the phone-sized file on small screens, nothing at
-  // all when motion is reduced or the visitor is saving data.
+  // all when motion is reduced or the visitor is saving data. Held until the
+  // rev-to-enter intro has gone, so it doesn't compete with it for bandwidth.
   useEffect(() => {
     const video = videoRef.current;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

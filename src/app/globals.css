@@ -288,6 +288,17 @@ textarea:focus-visible {
   }
 }
 
+/* ---------- Rev-to-enter intro (components/intro/RevIntro.jsx) ----------
+   Holding anywhere revs the engine, so stop the browser treating the hold
+   as a scroll, a text selection or a long-press menu. */
+.rev-intro {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* ---------- Night city (dark sections, and Night-ride mode later) ----------
    Near-black with a faint blue-grey city haze, orange and cool-blue glow
    accents and soft bloom on key headings. Text on these backgrounds stays
@@ -361,8 +372,8 @@ textarea:focus-visible {
 }
 
 /* ---------- Cinematic hero (components/home/Hero.js) ----------
-   Lines and buttons wait (hidden) only when JS runs, and play once the page
-   has loaded (.is-started), so the copy is never lost without scripts. */
+   Lines and buttons wait (hidden) only when JS runs, and play once the intro
+   has gone (.is-started), so the copy is never lost without scripts. */
 .js .hero-cinematic .hero-line {
   transform: translateY(110%);
 }

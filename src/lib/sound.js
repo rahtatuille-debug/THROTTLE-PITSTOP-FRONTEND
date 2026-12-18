@@ -1,5 +1,5 @@
 // The visitor's sound choice, shared by every part of the site that can make a
-// noise (today, the hero video when it has sound). Sound is off
+// noise (the intro's engine, the hero video, the scroll engine). Sound is off
 // until they turn it on; "on" is remembered in localStorage.
 
 const STORAGE_KEY = "throttle-sound";

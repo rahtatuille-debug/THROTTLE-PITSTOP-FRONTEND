@@ -260,7 +260,8 @@ export default function PrivacyPage() {
                 ["tp_access, tp_refresh", "Keeps you signed in (cookies, only when you sign in)", "14 minutes and 30 days, or until you sign out"],
                 ["throttle-pitstop-cart", "What's in your bag (stored in your browser)", "Until you check out or clear it"],
                 ["throttle-wishlist", "Gear you saved before signing in (stored in your browser)", "Until you sign in or clear it"],
-                ["throttle-sound", "Whether you turned the video sound on or off", "Until you clear it"],
+                ["throttle-sound", "Whether you turned the engine sound on or off", "Until you clear it"],
+                ["throttle-loading-screen-seen", "Shows the opening animation once per visit", "Until you close the tab"],
               ]}
             />
             <p>

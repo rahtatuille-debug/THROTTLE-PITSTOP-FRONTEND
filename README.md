@@ -82,8 +82,8 @@ not a localhost address.
   brighter on these for WCAG AA.
 - **Buttons:** `.btn-primary` uses ink text on orange: white on the brand
   orange is 2.6:1, below the WCAG AA minimum.
-- **Sound** is off until the visitor turns it on. The choice is kept in
-  `src/lib/sound.js`.
+- **Sound** is off until the visitor turns it on. The choice is shared by the
+  intro and the hero through `src/lib/sound.js`.
 - **Logo:** `public/logo-mark.png` is the transparent version used on the
   site. Favicons are `app/icon.png` and `app/apple-icon.png`.
 - Shop hours, phone numbers and location live in `src/lib/shop.js`, and
@@ -95,13 +95,13 @@ not a localhost address.
 
 The shop doesn't need to film anything new: every video slot works with any
 clip staff drop in, and falls back to a still if the video can't play. Paths
-are in `src/lib/media.js`; the script below writes to those paths, so after
-running it, commit the new files and redeploy. It needs `ffmpeg`.
+are in `src/lib/media.js`; the scripts below write to those paths, so after
+running one, commit the new files and redeploy. Both scripts need `ffmpeg`.
 
 ### Home hero video
 
 The hero is currently the Axor Agera smoke reveal: it plays once when the
-page opens and holds on the helmet. To change it:
+intro has gone and holds on the helmet. To change it:
 
 ```bash
 scripts/make-hero.sh [--once] path/to/clip.mp4 [start-seconds] [length=12] [poster-seconds=1]
