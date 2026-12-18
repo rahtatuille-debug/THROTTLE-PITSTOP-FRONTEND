@@ -40,8 +40,8 @@ not a localhost address.
 
 ## What's here
 
-- `/` — Home: full-screen video hero, the "scroll is the throttle" sequence,
-  the New drop banner, category strip, featured products
+- `/` — Home: full-screen video hero, the New drop banner, category strip,
+  featured products
 - `/launch/[slug]` — Product launch pages, built in Django admin (Launches)
 - `/shop` — Full catalog grid with category filter sidebar
 - `/shop/[slug]` — Product detail page
@@ -69,10 +69,9 @@ not a localhost address.
   `.grid-lines`, `.stripes`).
 - **Every page opens on a dark banner** (`components/PageHero.js`) because
   the header is transparent at the top of the page and turns white on scroll.
-- **Motion:** scroll-in animations use `components/Reveal.js`; the scroll
-  sequence's gauge is `components/home/RevGauge.js`. All motion is switched off
-  for visitors with "reduce motion" enabled: no video, scrubbing, parallax or
-  grain, and the sequence shows its key frame and all its text instead.
+- **Motion:** scroll-in animations use `components/Reveal.js`. All motion is
+  switched off for visitors with "reduce motion" enabled: no video, parallax or
+  grain.
 - **Night layer:** add `.night` to any section for the after-dark look
   (near-black with a blue-grey haze). Helpers in `globals.css`: `.bloom` /
   `.bloom-orange` (glow on headings), `.glow-orange` / `.glow-cool`,
@@ -84,7 +83,7 @@ not a localhost address.
 - **Buttons:** `.btn-primary` uses ink text on orange: white on the brand
   orange is 2.6:1, below the WCAG AA minimum.
 - **Sound** is off until the visitor turns it on. The choice is shared by the
-  intro, the hero and the scroll sequence through `src/lib/sound.js`.
+  intro and the hero through `src/lib/sound.js`.
 - **Logo:** `public/logo-mark.png` is the transparent version used on the
   site. Favicons are `app/icon.png` and `app/apple-icon.png`.
 - Shop hours, phone numbers and location live in `src/lib/shop.js`, and
@@ -147,20 +146,6 @@ phone held upright is fine) with the subject in the middle; a landscape clip
 works too, and `focus` (0 = left, 1 = right) picks the slice.
 `scripts/make-hero.sh --no-phone` puts phones back on the desktop clip.
 
-### Scroll is the throttle
-
-```bash
-scripts/make-frames.sh path/to/clip.mp4 [frames=150] [focus=0.5]
-```
-
-Turns 4–8 s of footage into 120–180 WebP frames at two sizes
-(`public/media/sequence/lg` 1280×720 for desktops, `sm` 720×1280 for phones)
-plus `manifest.json`. `focus` (0–1) is where the phone crop sits across the
-frame. A slow push-in, a pan round the bike or lights switching on work best;
-the clip should end on the close-up the last text beat is about. Frames load
-coarse to fine when the visitor nears the section, and only phone-sized frames
-load on phones. Keep the `lg` folder under about 6 MB.
-
 ### Slots and sizes
 
 | Slot | Where it's set | Recommended |
@@ -168,7 +153,6 @@ load on phones. Keep the `lg` folder under about 6 MB.
 | Home hero video | `make-hero.sh` (`--once` for a reveal) | 16:9 landscape, 1920×1080 or larger, 10–15 s loop or a short reveal, under 6 MB |
 | Home hero video (phones, optional) | `make-hero.sh --phone` | Upright 4:5 or 9:16, 1080 px wide or more, subject in the middle |
 | Home hero stills | `make-hero.sh` (taken from each clip) | Opening and last frame, 1920×1080 JPEG (~150 KB) |
-| Scroll sequence | `make-frames.sh` | Landscape source, 1920×1080+, 4–8 s, steady camera |
 | Launch opening video | Admin → Launches → hero video (or link) | MP4 (H.264), 1920×1080, 8–15 s, under 8 MB, no important audio |
 | Launch opening image | Admin → Launches → hero image (or link) | 2400×1350 JPEG/WebP, dark, subject right of centre. Also the still behind the video, and the New drop banner image |
 | Detail close-up chapter | Admin → chapter image | 2400×1600 or larger: it slowly zooms to 135% |

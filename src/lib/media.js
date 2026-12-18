@@ -5,7 +5,6 @@
 // can't load.
 
 import heroManifest from "../../public/media/hero/manifest.json";
-import sequenceManifest from "../../public/media/sequence/manifest.json";
 
 // scripts/make-hero.sh writes manifest.json: whether there's a separate phone
 // clip, whether the clip plays once (a reveal) or loops, and whether it has
@@ -47,15 +46,4 @@ export const HERO_MEDIA = {
   phoneFocus: "60% 50%",
   // Describes the still for screen readers (the video itself is decorative).
   posterAlt: "An Axor Agera full-face helmet revealed through smoke",
-};
-
-export const SEQUENCE_MEDIA = {
-  // "Scroll is the throttle": the frames the home page scrubs as you scroll.
-  // Made by scripts/make-frames.sh, which also writes manifest.json (frame count
-  // and sizes, read here at build time), so a new clip needs no change here.
-  dir: "/media/sequence",
-  ...sequenceManifest,
-  // Which frame to show when motion is reduced, from 0 (first) to 1 (last).
-  keyFrame: 1,
-  alt: "Close-up of an auxiliary light switching on, on a BMW F 800 GS",
 };
