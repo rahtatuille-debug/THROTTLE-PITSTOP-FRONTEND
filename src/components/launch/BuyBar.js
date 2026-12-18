@@ -6,6 +6,7 @@
 // product can actually be bought online.
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { formatKES } from "@/lib/format";
 import { SHOP_WHATSAPP, whatsappHref } from "@/lib/shop";
@@ -65,14 +66,13 @@ export default function BuyBar({ product, inline = false }) {
             {added ? "Added" : "Add to bag"}
           </button>
         )}
-        <a
-          href={whatsappHref(`Hi Throttle Pitstop, I'd like to book a fitting for the ${product.name}.`)}
+        {/* Online booking; signed-out riders are asked to sign in first and land back on the form. */}
+        <Link
+          href={`/account/bookings/new?service=fitting&product=${encodeURIComponent(product.slug)}`}
           className="btn-ghost-light flex-1 whitespace-nowrap px-3 py-3 text-xs tracking-[0.1em] sm:flex-none sm:px-5 sm:text-sm sm:tracking-[0.14em]"
-          target="_blank"
-          rel="noopener noreferrer"
         >
           Book fitting
-        </a>
+        </Link>
         <a
           href={whatsappHref(`Hi Throttle Pitstop, I'm interested in the ${product.name}.`)}
           className={`${canBuy ? "btn-ghost-light" : "btn-primary"} flex-1 whitespace-nowrap px-3 py-3 text-xs tracking-[0.1em] sm:flex-none sm:px-5 sm:text-sm sm:tracking-[0.14em]`}
