@@ -17,7 +17,7 @@ export default function ContactPage() {
 
       <section className="max-w-7xl mx-auto px-6 py-16 md:py-24">
         {/* Phone numbers, big and tappable */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className={`grid grid-cols-1 gap-4 ${SHOP_PHONES.length > 1 ? "md:grid-cols-2" : ""}`}>
           {SHOP_PHONES.map((phone, i) => (
             <Reveal key={phone} delay={i * 120}>
               <a
@@ -27,7 +27,7 @@ export default function ContactPage() {
                 <span className="absolute inset-0 -z-10 origin-left scale-x-0 bg-throttle-orange transition-transform duration-500 ease-[cubic-bezier(0.7,0,0.2,1)] group-hover:scale-x-100" aria-hidden="true" />
                 <div>
                   <p className="font-body text-[11px] font-semibold uppercase tracking-mega text-throttle-orange transition-colors group-hover:text-throttle-ink">
-                    Line {String(i + 1).padStart(2, "0")}
+                    {SHOP_PHONES.length > 1 ? `Line ${String(i + 1).padStart(2, "0")}` : "Call the shop"}
                   </p>
                   <p className="font-display tracking-wide mt-3 leading-none" style={{ fontSize: "clamp(2.5rem, 5vw, 4rem)" }}>
                     {phone}

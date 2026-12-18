@@ -46,7 +46,8 @@ not a localhost address.
 - `/checkout` — Guest checkout (name, phone, delivery address, payment method)
 - `/order-confirmation/[id]` — Order summary after checkout
 - `/contact` — Phone numbers, opening hours, location
-- `/about`, `/services` — Placeholder pages (real content is Phase 7)
+- `/about` — Shop story, values and the gear range
+- `/services` — Workshop service menu and booking steps (edit the list in `src/lib/services.js`)
 
 ## Design notes
 
