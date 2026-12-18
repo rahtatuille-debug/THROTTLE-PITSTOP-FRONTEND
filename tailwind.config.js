@@ -11,7 +11,6 @@ module.exports = {
         // Everything else is a tint of black for text/lines.
         throttle: {
           orange: "#F58021",
-          "loading-orange": "#FF6600",
           "orange-dark": "#D9650A",
           "orange-light": "#FFB074",
           ink: "#0A0A0A",

@@ -1,15 +1,14 @@
 "use client";
 
 // Chapter one of a launch: the product full screen, its name huge, one line.
-// Reuses the home hero's letterbox and masked line reveal (globals.css), held
-// until the rev-to-enter intro has gone.
+// Reuses the home hero's letterbox and masked line reveal (globals.css).
 
 import Link from "next/link";
 import LaunchVideo from "./LaunchVideo";
-import useIntroDone from "@/lib/useIntroDone";
+import useStarted from "@/lib/useStarted";
 
 export default function LaunchOpening({ launch }) {
-  const started = useIntroDone();
+  const started = useStarted();
   const { product } = launch;
   const long = launch.headline.length > 8;
 
