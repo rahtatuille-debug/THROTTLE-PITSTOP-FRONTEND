@@ -1,5 +1,7 @@
 import AxorGallery from "@/components/AxorGallery";
 import AxorSpecifications from "@/components/AxorSpecifications";
+import HelmetOptions from "@/components/HelmetOptions";
+import { HelmetSelectionProvider } from "@/context/HelmetSelection";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -35,6 +37,11 @@ export default async function ProductPage({ params }) {
   }
 
   const primaryImage = product.images?.[0];
+  // Priced helmets are ordered by colour + size; both columns share the choice.
+  const orderableHelmet = Boolean(product.colourways?.length) && !product.catalogue_only;
+  const Selection = orderableHelmet
+    ? ({ children }) => <HelmetSelectionProvider colourways={product.colourways}>{children}</HelmetSelectionProvider>
+    : ({ children }) => children;
 
   return (
     <>
@@ -56,6 +63,7 @@ export default async function ProductPage({ params }) {
       </div>
       <div className="h-1 stripes" aria-hidden="true" />
 
+      <Selection>
       <section className="max-w-7xl mx-auto px-6 py-14 md:py-20 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7 animate-fade-up">
           {product.colourways?.length ? <AxorGallery name={product.name} colourways={product.colourways} /> : <div className="relative aspect-square overflow-hidden bg-throttle-cream">
@@ -95,6 +103,7 @@ export default async function ProductPage({ params }) {
             {product.description || "No description added yet."}
           </p>
 
+          {orderableHelmet && <HelmetOptions />}
           {!product.catalogue_only && <AddToCartButton product={product} />}
           <WishlistButton product={product} variant="pill" className="mt-5" />
           {product.colourways?.length ? <AxorSpecifications product={product} /> : product.catalogue_only && (
@@ -120,6 +129,7 @@ export default async function ProductPage({ params }) {
           </p>
         </div>
       </section>
+      </Selection>
     </>
   );
 }

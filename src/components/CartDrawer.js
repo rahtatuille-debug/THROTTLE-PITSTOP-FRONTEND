@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { useCart } from "@/context/CartContext";
 import { formatKES } from "@/lib/format";
 import ProductPlaceholder from "@/components/ProductPlaceholder";
+import { itemOptions } from "@/lib/format";
 import { ArrowRight, BagIcon } from "@/components/Icons";
 
 export default function CartDrawer({ open, onClose }) {
@@ -77,7 +78,7 @@ export default function CartDrawer({ open, onClose }) {
           ) : (
             <ul className="divide-y divide-throttle-line">
               {items.map((item) => (
-                <li key={item.productId} className="flex gap-5 py-5 first:pt-0">
+                <li key={item.key} className="flex gap-5 py-5 first:pt-0">
                   <div className="relative h-24 w-24 shrink-0 overflow-hidden bg-throttle-cream">
                     {item.primaryImage ? (
                       <Image src={item.primaryImage} alt={item.name} fill sizes="96px" className="object-contain object-center" />
@@ -93,12 +94,15 @@ export default function CartDrawer({ open, onClose }) {
                         {formatKES(item.price * item.quantity)}
                       </p>
                     </div>
+                    {itemOptions(item) && (
+                      <p className="font-body text-throttle-ink text-xs mt-1">{itemOptions(item)}</p>
+                    )}
                     <p className="font-body text-throttle-grey text-xs mt-1">{formatKES(item.price)} each</p>
 
                     <div className="mt-auto flex items-center justify-between pt-3">
                       <div className="flex items-center rounded-full border border-throttle-line">
                         <button
-                          onClick={() => updateQuantity(item.productId, item.quantity - 1)}
+                          onClick={() => updateQuantity(item.key, item.quantity - 1)}
                           className="h-8 w-8 rounded-full font-body text-throttle-ink hover:bg-throttle-ink hover:text-white transition-colors"
                           aria-label={`Decrease quantity of ${item.name}`}
                           tabIndex={open ? 0 : -1}
@@ -107,7 +111,7 @@ export default function CartDrawer({ open, onClose }) {
                         </button>
                         <span className="w-8 text-center font-body text-sm font-semibold">{item.quantity}</span>
                         <button
-                          onClick={() => updateQuantity(item.productId, item.quantity + 1)}
+                          onClick={() => updateQuantity(item.key, item.quantity + 1)}
                           className="h-8 w-8 rounded-full font-body text-throttle-ink hover:bg-throttle-ink hover:text-white transition-colors"
                           aria-label={`Increase quantity of ${item.name}`}
                           tabIndex={open ? 0 : -1}
@@ -116,7 +120,7 @@ export default function CartDrawer({ open, onClose }) {
                         </button>
                       </div>
                       <button
-                        onClick={() => removeItem(item.productId)}
+                        onClick={() => removeItem(item.key)}
                         className="font-body text-[11px] font-semibold uppercase tracking-[0.16em] text-throttle-grey hover:text-throttle-orange transition-colors"
                         tabIndex={open ? 0 : -1}
                       >

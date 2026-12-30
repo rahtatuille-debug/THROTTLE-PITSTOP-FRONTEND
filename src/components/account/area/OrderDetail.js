@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { formatKES } from "@/lib/format";
+import { formatKES, itemOptions } from "@/lib/format";
 import { whatsappHref } from "@/lib/shop";
 import { CheckIcon } from "@/components/Icons";
 import { LoadError, Loading, Panel, StatusBadge, formatDateTime, useAccountData } from "./ui";
@@ -58,7 +58,7 @@ export default function OrderDetail({ id }) {
               <ul className="divide-y divide-throttle-line">
                 {order.items.map((item) => (
                   <li key={item.id} className="flex justify-between gap-4 py-4 font-body text-sm">
-                    <span className="text-throttle-ink">{item.product_name} <span className="text-throttle-grey">× {item.quantity}</span></span>
+                    <span className="text-throttle-ink">{item.product_name} <span className="text-throttle-grey">× {item.quantity}</span>{itemOptions(item) && <span className="block text-xs text-throttle-grey mt-1">{itemOptions(item)}</span>}</span>
                     <span className="font-semibold text-throttle-ink">{formatKES(item.line_total)}</span>
                   </li>
                 ))}
