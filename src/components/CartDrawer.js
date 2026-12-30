@@ -141,7 +141,7 @@ export default function CartDrawer({ open, onClose }) {
               <span className="font-display text-4xl tracking-wide text-throttle-ink">{formatKES(subtotal)}</span>
             </div>
             <p className="font-body text-xs text-throttle-grey mb-5">
-              Pay with M-Pesa or cash on delivery.
+              Checkout sends your order to us on WhatsApp.
             </p>
             <Link
               href="/checkout"

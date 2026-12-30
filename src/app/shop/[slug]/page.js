@@ -14,7 +14,7 @@ import { SHOP_PHONES, phoneHref } from "@/lib/shop";
 import { ShieldIcon, WalletIcon, WrenchIcon } from "@/components/Icons";
 
 const PERKS = [
-  { icon: WalletIcon, text: "M-Pesa or cash on delivery" },
+  { icon: WalletIcon, text: "Order online, confirm on WhatsApp" },
   { icon: ShieldIcon, text: "Try it on in store at Anwar Center" },
   { icon: WrenchIcon, text: "Workshop & repairs on site" },
 ];

@@ -15,8 +15,8 @@ const PROMISES = [
   },
   {
     icon: WalletIcon,
-    title: "Pay how it suits you",
-    body: "M-Pesa, or cash on delivery if you'd rather pay when it lands at your door.",
+    title: "Order, then chat",
+    body: "Place your order here and it lands in our WhatsApp. We confirm stock, delivery and payment with you there.",
   },
 ];
 

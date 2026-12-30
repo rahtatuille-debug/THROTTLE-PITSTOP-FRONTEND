@@ -6,8 +6,10 @@ import { ACCESS_COOKIE } from "@/lib/session";
 import { formatKES, itemOptions } from "@/lib/format";
 import { SHOP_PHONES, phoneHref } from "@/lib/shop";
 import { ArrowRight, PhoneIcon } from "@/components/Icons";
+import WhatsAppHandoff from "@/components/WhatsAppHandoff";
 
 const PAYMENT_LABELS = {
+  whatsapp: "On WhatsApp",
   cod: "Cash on Delivery",
   mpesa: "M-Pesa",
 };
@@ -16,6 +18,7 @@ const PAYMENT_LABELS = {
 // nothing automated happens for M-Pesa orders at this point - a human
 // currently has to follow up.
 const NEXT_STEPS = {
+  whatsapp: "Send us the WhatsApp message and we'll confirm stock, delivery and how you'd like to pay.",
   cod: "Pay in cash when your order arrives - no further action needed from you.",
   mpesa: "We'll be in touch about M-Pesa payment shortly. (Automatic payment prompts aren't wired up yet, so this is a manual step for now.)",
 };
@@ -24,7 +27,7 @@ export async function generateMetadata({ params }) {
   return { title: `Order #${params.id} | Throttle Pitstop` };
 }
 
-export default async function OrderConfirmationPage({ params }) {
+export default async function OrderConfirmationPage({ params, searchParams }) {
   // Orders placed from an account are private to it; the middleware has
   // already refreshed the customer's access token for this page load.
   const accessToken = cookies().get(ACCESS_COOKIE)?.value;
@@ -54,13 +57,17 @@ export default async function OrderConfirmationPage({ params }) {
               />
             </svg>
           </div>
-          <p className="eyebrow mt-10 animate-fade-up [animation-delay:300ms]">Order #{order.id} confirmed</p>
+          <p className="eyebrow mt-10 animate-fade-up [animation-delay:300ms]">Order #{order.id} received</p>
           <h1 className="display-lg mt-5 animate-fade-up [animation-delay:400ms]">
-            You&apos;re all <span className="text-throttle-orange">set.</span>
+            One last <span className="text-throttle-orange">step.</span>
           </h1>
           <p className="font-body text-white/60 mt-6 animate-fade-up [animation-delay:500ms]">
-            Thanks, {order.customer_name}. We&apos;ll call you on {order.customer_phone} to arrange delivery.
+            Thanks, {order.customer_name}. We&apos;re opening WhatsApp with your order written out: just press send and
+            we&apos;ll confirm stock, delivery and payment with you there.
           </p>
+          <div className="mt-8 flex justify-center animate-fade-up [animation-delay:600ms]">
+            <WhatsAppHandoff order={order} auto={searchParams?.whatsapp === "1"} />
+          </div>
         </div>
         <div className="relative z-10 h-1.5 stripes" aria-hidden="true" />
       </section>

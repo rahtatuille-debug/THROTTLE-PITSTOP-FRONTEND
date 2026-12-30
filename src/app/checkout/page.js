@@ -13,11 +13,6 @@ import PageHero from "@/components/PageHero";
 import ProductPlaceholder from "@/components/ProductPlaceholder";
 import { ArrowRight, WalletIcon } from "@/components/Icons";
 
-const PAYMENT_OPTIONS = [
-  { value: "cod", label: "Cash on Delivery", detail: "Pay when your order arrives." },
-  { value: "mpesa", label: "M-Pesa", detail: "We'll follow up with payment details." },
-];
-
 function Step({ number, title, children }) {
   return (
     <fieldset className="border-t border-throttle-line pt-8">
@@ -46,7 +41,6 @@ export default function CheckoutPage() {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("cod");
   const [notes, setNotes] = useState("");
 
   const [phoneError, setPhoneError] = useState("");
@@ -117,7 +111,8 @@ export default function CheckoutPage() {
         customer_name: customerName,
         customer_phone: customerPhone,
         delivery_address: deliveryAddress,
-        payment_method: paymentMethod,
+        // Payment and delivery are arranged with the shop on WhatsApp.
+        payment_method: "whatsapp",
         notes,
         items: items.map((item) => ({
           product_id: item.productId,
@@ -142,7 +137,7 @@ export default function CheckoutPage() {
         }).catch(() => {}); // the order matters more than the address book
       }
       clearCart();
-      router.push(`/order-confirmation/${order.id}`);
+      router.push(`/order-confirmation/${order.id}?whatsapp=1`);
     } catch (err) {
       // If the API identified which line item(s) are the problem (e.g.
       // stock changed since it was added to the cart), surface that
@@ -318,42 +313,11 @@ export default function CheckoutPage() {
               </div>
             </Step>
 
-            <Step number="3" title="Payment">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {PAYMENT_OPTIONS.map((option) => {
-                  const selected = paymentMethod === option.value;
-                  return (
-                    <label
-                      key={option.value}
-                      className={`relative flex cursor-pointer items-start gap-4 border-2 p-5 transition-all duration-300 ${
-                        selected
-                          ? "border-throttle-orange bg-throttle-orange/5 shadow-[0_10px_30px_-15px_rgba(245,128,33,0.6)]"
-                          : "border-throttle-line hover:border-throttle-ink/30"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        value={option.value}
-                        checked={selected}
-                        onChange={(e) => setPaymentMethod(e.target.value)}
-                        className="sr-only peer"
-                      />
-                      <span
-                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-throttle-orange/30 ${
-                          selected ? "border-throttle-orange" : "border-throttle-ink/25"
-                        }`}
-                      >
-                        <span className={`h-2.5 w-2.5 rounded-full bg-throttle-orange transition-transform duration-300 ${selected ? "scale-100" : "scale-0"}`} />
-                      </span>
-                      <span>
-                        <span className="block font-body font-semibold text-throttle-ink">{option.label}</span>
-                        <span className="block font-body text-xs text-throttle-grey mt-1">{option.detail}</span>
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
+            <Step number="3" title="Send it on WhatsApp">
+              <p className="font-body text-sm text-throttle-grey leading-relaxed">
+                When you place your order we open WhatsApp with it already written out. Send the message and
+                we&apos;ll confirm stock, your size, delivery and payment with you there. Nothing is charged online.
+              </p>
             </Step>
           </form>
         </div>
@@ -414,12 +378,12 @@ export default function CheckoutPage() {
               >
                 {submitting ? "Placing order..." : (
                   <>
-                    Place order <ArrowRight />
+                    Place order on WhatsApp <ArrowRight />
                   </>
                 )}
               </button>
               <p className="mt-4 flex items-center justify-center gap-2 font-body text-xs text-white/45">
-                <WalletIcon className="w-4 h-4" /> No card needed. M-Pesa or cash.
+                <WalletIcon className="w-4 h-4" /> Nothing is charged online. We sort payment on WhatsApp.
               </p>
               <p className="mt-2 text-center font-body text-xs text-white/45">
                 We use your details only for this order. <Link href="/privacy" className="underline underline-offset-2 hover:text-white">Privacy policy</Link>

@@ -32,8 +32,8 @@ export default async function ShopPage({ searchParams }) {
   return (
     <>
       <PageHero compactMobile eyebrow="The shop" title="Gear" accent="up." watermark="SHOP">
-        Everything currently in stock at Anwar Center, Karen. Pay with M-Pesa
-        or cash on delivery.
+        Gear from Anwar Center, Karen. Order here and we confirm everything with
+        you on WhatsApp.
       </PageHero>
 
       <section className="max-w-7xl mx-auto px-6 pt-4 pb-12 md:py-20">

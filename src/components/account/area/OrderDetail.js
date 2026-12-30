@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { formatKES, itemOptions } from "@/lib/format";
 import { whatsappHref } from "@/lib/shop";
+import { orderWhatsAppHref } from "@/lib/whatsappOrder";
 import { CheckIcon } from "@/components/Icons";
 import { LoadError, Loading, Panel, StatusBadge, formatDateTime, useAccountData } from "./ui";
 
@@ -89,12 +90,12 @@ export default function OrderDetail({ id }) {
               </dl>
             </Panel>
             <a
-              href={whatsappHref(`Hi Throttle Pitstop, it's about order #${order.id}.`)}
+              href={order.status === "pending" ? orderWhatsAppHref(order) : whatsappHref(`Hi Throttle Pitstop, it's about order #${order.id}.`)}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-dark w-full"
             >
-              Ask about this order
+              {order.status === "pending" ? "Send this order on WhatsApp" : "Ask about this order"}
             </a>
           </aside>
         </div>
