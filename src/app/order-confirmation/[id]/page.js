@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getOrder } from "@/lib/api";
 import { ACCESS_COOKIE } from "@/lib/session";
-import { formatKES } from "@/lib/format";
+import { formatKES, itemOptions } from "@/lib/format";
 import { SHOP_PHONES, phoneHref } from "@/lib/shop";
 import { ArrowRight, PhoneIcon } from "@/components/Icons";
 
@@ -76,6 +76,7 @@ export default async function OrderConfirmationPage({ params }) {
               <li key={item.id} className="flex items-center justify-between gap-4 px-6 py-5">
                 <p className="font-body text-throttle-ink">
                   {item.product_name} <span className="text-throttle-grey">× {item.quantity}</span>
+                  {itemOptions(item) && <span className="block font-body text-sm text-throttle-grey mt-1">{itemOptions(item)}</span>}
                 </p>
                 <p className="font-body font-semibold text-throttle-ink whitespace-nowrap">{formatKES(item.line_total)}</p>
               </li>

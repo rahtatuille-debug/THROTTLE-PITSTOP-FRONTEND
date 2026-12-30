@@ -8,7 +8,7 @@ import Image from "next/image";
 import { createOrder } from "@/lib/api";
 import { accountApi } from "@/lib/account";
 import { useAuth } from "@/context/AuthContext";
-import { formatKES } from "@/lib/format";
+import { formatKES, itemOptions } from "@/lib/format";
 import PageHero from "@/components/PageHero";
 import ProductPlaceholder from "@/components/ProductPlaceholder";
 import { ArrowRight, WalletIcon } from "@/components/Icons";
@@ -122,6 +122,7 @@ export default function CheckoutPage() {
         items: items.map((item) => ({
           product_id: item.productId,
           quantity: item.quantity,
+          ...(item.colour ? { colour: item.colour, size: item.size } : {}),
         })),
       };
       // Signed in: through the storefront's proxy, so the order lands in the
@@ -148,16 +149,19 @@ export default function CheckoutPage() {
       // next to the offending item; otherwise show a general banner.
       const body = err.body;
       if (body && typeof body === "object" && !Array.isArray(body) && body.items) {
+        const list = Array.isArray(body.items) ? body.items : [body.items];
+        const messages = list.filter((e) => typeof e === "string");
         const errors = {};
-        body.items.forEach((itemError, index) => {
-          if (itemError && items[index]) {
-            errors[items[index].productId] =
-              typeof itemError === "string" ? itemError : JSON.stringify(itemError);
-          }
-        });
+        if (messages.length !== list.length || list.length === items.length) {
+          list.forEach((itemError, index) => {
+            if (itemError && items[index]) {
+              errors[items[index].key] = typeof itemError === "string" ? itemError : JSON.stringify(itemError);
+            }
+          });
+        }
         setItemErrors(errors);
         if (Object.keys(errors).length === 0) {
-          setGeneralError("Some items in your cart are no longer available. Please review your cart and try again.");
+          setGeneralError(messages.length ? messages.join(" ") : "Some items in your cart are no longer available. Please review your cart and try again.");
         }
       } else {
         setGeneralError(
@@ -361,7 +365,7 @@ export default function CheckoutPage() {
               <p className="eyebrow">Order summary</p>
               <ul className="mt-6 divide-y divide-white/10">
                 {items.map((item) => (
-                  <li key={item.productId} className="flex items-center gap-4 py-4">
+                  <li key={item.key} className="flex items-center gap-4 py-4">
                     <div className="relative h-16 w-16 shrink-0 overflow-hidden bg-throttle-steel">
                       {item.primaryImage ? (
                         <Image src={item.primaryImage} alt={item.name} fill sizes="64px" className="object-cover" />
@@ -374,8 +378,9 @@ export default function CheckoutPage() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-body text-sm text-white leading-snug">{item.name}</p>
-                      {itemErrors[item.productId] && (
-                        <p className="font-body text-xs text-red-400 mt-1">{itemErrors[item.productId]}</p>
+                      {itemOptions(item) && <p className="font-body text-xs text-white/60 mt-1">{itemOptions(item)}</p>}
+                      {itemErrors[item.key] && (
+                        <p className="font-body text-xs text-red-400 mt-1">{itemErrors[item.key]}</p>
                       )}
                     </div>
                     <p className="font-body text-sm font-semibold text-white whitespace-nowrap">

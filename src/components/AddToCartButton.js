@@ -2,14 +2,19 @@
 
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
+import { useHelmetSelection } from "@/context/HelmetSelection";
 import { BagIcon, CheckIcon } from "@/components/Icons";
 
 export default function AddToCartButton({ product }) {
   const { addItem } = useCart();
+  const selection = useHelmetSelection();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const [needsSize, setNeedsSize] = useState(false);
 
-  const maxQuantity = Math.max(product.stock, 0);
+  // Stock isn't tracked for every product (helmets): allow a sensible maximum.
+  const tracked = product.stock != null;
+  const maxQuantity = tracked ? Math.max(product.stock, 0) : 5;
 
   function setClamped(value) {
     if (Number.isNaN(value)) return;
@@ -17,7 +22,17 @@ export default function AddToCartButton({ product }) {
   }
 
   function handleAddToCart() {
-    addItem(product, quantity);
+    if (selection) {
+      if (!selection.size) {
+        setNeedsSize(true);
+        return;
+      }
+      const colour = selection.colour;
+      addItem(product, quantity, { colour: colour.name, size: selection.size, image: colour.images?.[0]?.url });
+    } else {
+      addItem(product, quantity);
+    }
+    setNeedsSize(false);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 2000);
   }
@@ -84,12 +99,15 @@ export default function AddToCartButton({ product }) {
           )}
         </button>
       </div>
+      {needsSize && selection && !selection.size && (
+        <p className="font-body text-sm text-throttle-orange mt-3" role="alert">Pick a size first.</p>
+      )}
       <p className="font-body text-xs text-throttle-grey mt-4 flex items-center gap-2">
         <span className="relative flex h-2 w-2">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-60" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
         </span>
-        {product.stock} in stock at Anwar Center, Karen
+        {tracked ? `${product.stock} in stock at Anwar Center, Karen` : "Available to order. We call to confirm your size before dispatch."}
       </p>
     </div>
   );
